@@ -51,6 +51,31 @@ header::after{content:'';position:absolute;left:0;bottom:-1px;width:150px;height
 .brand-mark{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:1.05rem;color:var(--accent);background:radial-gradient(circle at 30% 20%,rgba(212,160,23,.24),rgba(212,160,23,.05) 70%);border:1.5px solid var(--accent);box-shadow:0 0 0 4px rgba(212,160,23,.07),0 4px 14px -4px rgba(212,160,23,.4)}
 .hchip{background:rgba(212,160,23,.15);color:var(--accent);font-size:.58rem;padding:2px 7px;border-radius:5px;font-weight:700;letter-spacing:.3px;font-family:'Space Grotesk',sans-serif}
 .hchip-g{background:rgba(16,185,129,.15);color:var(--success)}
+
+/* BUSCA RÁPIDA (sidebar + drawer) */
+.nav-search-wrap{position:relative;margin-bottom:.6rem}
+.nav-search-ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.nav-search-wrap input{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-size:.76rem;font-family:'Space Grotesk',sans-serif;padding:.5rem .6rem .5rem 1.85rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.nav-search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,160,23,.1)}
+.nav-search-wrap input::placeholder{color:var(--muted);font-size:.72rem}
+.nav-search-empty{font-size:.72rem;color:var(--muted);text-align:center;padding:.6rem;font-style:italic}
+.nav-search-kbd{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:.58rem;color:var(--muted);background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;font-family:'JetBrains Mono',monospace;pointer-events:none}
+@media(max-width:768px){.nav-search-kbd{display:none}}
+
+/* USADOS RECENTEMENTE (home) */
+.recentes-tiles{display:flex;flex-direction:row;flex-wrap:wrap;gap:.5rem}
+.recente-tile{width:auto;flex:0 0 auto;padding:.5rem .85rem}
+
+/* Entrada suave dos cards da home */
+.home-sector{animation:sectorIn .4s ease both}
+.home-sector:nth-child(1){animation-delay:.02s}
+.home-sector:nth-child(2){animation-delay:.06s}
+.home-sector:nth-child(3){animation-delay:.10s}
+.home-sector:nth-child(4){animation-delay:.14s}
+.home-sector:nth-child(5){animation-delay:.18s}
+.home-sector:nth-child(6){animation-delay:.22s}
+@keyframes sectorIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){.home-sector{animation:none}}
 .comp-wrap{display:flex;align-items:center;gap:8px}
 .comp-wrap label{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap}
 .comp-wrap input[type=month]{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.8rem;padding:5px 10px;width:145px;transition:border-color .2s,box-shadow .2s}
@@ -499,7 +524,7 @@ select option{background:var(--bg2)}
   .sidebar,.btn,.comp-wrap,.pdf-btn,.nav-btn,header .logo p,
   .ibox,.wbox,.sbox,.ebox,.ph,.btn.sec,.radio-group,
   #h-he-qtd,#h-he-adic,#h-he-jorn,#h-he-info,
-  .natal-banner,.natal-snow,
+  .natal-banner,.natal-snow,#recentesWrap,.nav-search-wrap,.nav-search-empty,
   .metrics{display:none!important}
   /* card-title visível no PDF */
   .card-title{display:block!important;font-size:9pt!important;font-weight:700!important;
@@ -639,6 +664,11 @@ select option{background:var(--bg2)}
 <!-- Drawer completo com todos os menus -->
 <div class="mob-drawer" id="mob-drawer">
   <div class="mob-drawer-handle"></div>
+  <div class="nav-search-wrap" style="margin:0 .25rem .7rem">
+    <svg class="nav-search-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="drawerSearch" type="text" placeholder="Buscar ferramenta..." autocomplete="off" oninput="onDrawerSearch(this.value)" onkeydown="onNavSearchKey(event,'drawer')">
+  </div>
+  <div id="drawerSearchEmpty" class="nav-search-empty" style="display:none">Nenhuma ferramenta encontrada</div>
   <div class="mob-drawer-section">Folha CLT</div>
   <button class="mob-drawer-btn" onclick="goMob('holerite',this)"><span>📋</span> Holerite CLT</button>
   <button class="mob-drawer-btn" onclick="goMob('rescisao',this)"><span>📄</span> Rescisão</button>
@@ -719,6 +749,12 @@ select option{background:var(--bg2)}
 <div class="layout">
 <!-- SIDEBAR -->
 <nav class="sidebar">
+  <div class="nav-search-wrap">
+    <svg class="nav-search-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="navSearch" type="text" placeholder="Buscar ferramenta..." autocomplete="off" oninput="onNavSearch(this.value)" onkeydown="onNavSearchKey(event,'nav')">
+    <span class="nav-search-kbd">Ctrl K</span>
+  </div>
+  <div id="navSearchEmpty" class="nav-search-empty" style="display:none">Nenhuma ferramenta encontrada</div>
   <button class="nav-btn active" onclick="goHome()">🏠 Início</button>
   <div class="sidebar-section">Folha CLT</div>
   <button class="nav-btn" onclick="go('holerite',this)">📋 Holerite CLT</button>
@@ -763,6 +799,10 @@ select option{background:var(--bg2)}
 <div id="p-home" class="panel active">
   <div class="panel-title brand-serif" style="border-bottom:none;margin-bottom:.3rem;font-size:1.3rem">👋 O que você precisa calcular hoje?</div>
   <p style="color:var(--muted);font-size:.85rem;margin-bottom:1.6rem">Escolha uma função abaixo — só ela abre na tela, sem as demais.</p>
+  <div id="recentesWrap" style="display:none;margin-bottom:1.4rem">
+    <div class="home-sector-title" style="color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:.5rem;margin-bottom:.7rem">🕘 Usado recentemente</div>
+    <div class="recentes-tiles"></div>
+  </div>
   <div class="home-sectors">
     <div class="home-sector">
       <div class="home-sector-title">📁 Folha CLT</div>
@@ -3155,6 +3195,7 @@ function go(id,el){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   if(el) el.classList.add('active');
   document.getElementById('p-'+id).classList.add('active');
+  if(typeof trackVisit==='function') trackVisit(id);
 }
 
 function goHome(){
@@ -3167,6 +3208,7 @@ function goHome(){
   const titleEl=document.getElementById('mob-panel-title');
   if(titleEl){ titleEl.style.display='none'; titleEl.textContent=''; }
   if(typeof closeDrawer==='function') closeDrawer();
+  if(typeof renderRecentes==='function') renderRecentes();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -4491,6 +4533,9 @@ function goMob(id, el){
   }
   // 7. Scroll ao topo
   window.scrollTo({top:0,behavior:'smooth'});
+
+  // 8. Registrar em "usados recentemente"
+  if(typeof trackVisit==='function') trackVisit(id);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -5856,6 +5901,118 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 
+</script>
+
+<!-- BUSCA RÁPIDA DE FERRAMENTAS + USADOS RECENTEMENTE -->
+<script>
+(function(){
+  // Índice {id:{icon,label}} construído a partir dos home-tiles já existentes — sem duplicar dados
+  var TOOL_INDEX = {};
+  document.querySelectorAll('.home-tile').forEach(function(b){
+    var m = (b.getAttribute('onclick')||'').match(/goMob\('([^']+)'/);
+    if(!m) return;
+    var id = m[1];
+    var icEl = b.querySelector('.home-tile-ic');
+    var icon = icEl ? icEl.textContent : '\uD83D\uDD27';
+    var label = b.textContent.replace(icon,'').trim();
+    TOOL_INDEX[id] = {icon:icon, label:label};
+  });
+
+  function filtrarLista(containerSel, btnClass, sectionClass, query, skip){
+    var container = document.querySelector(containerSel);
+    if(!container) return false;
+    var q = (query||'').toLowerCase().trim();
+    var btns = container.querySelectorAll('.'+btnClass);
+    var anyVisible = false;
+    btns.forEach(function(b){
+      if(skip && skip(b)){ b.style.display=''; return; }
+      var txt = b.textContent.toLowerCase();
+      var match = !q || txt.indexOf(q) !== -1;
+      b.style.display = match ? '' : 'none';
+      if(match) anyVisible = true;
+    });
+    var sections = container.querySelectorAll('.'+sectionClass);
+    sections.forEach(function(sec){
+      var el = sec.nextElementSibling, has=false;
+      while(el && !el.classList.contains(sectionClass)){
+        if(el.classList.contains(btnClass) && el.style.display!=='none') has=true;
+        el = el.nextElementSibling;
+      }
+      sec.style.display = has ? '' : 'none';
+    });
+    return !!q && !anyVisible;
+  }
+
+  window.onNavSearch = function(q){
+    var noRes = filtrarLista('.sidebar','nav-btn','sidebar-section', q, function(b){
+      return (b.getAttribute('onclick')||'').indexOf('goHome')!==-1;
+    });
+    var el = document.getElementById('navSearchEmpty');
+    if(el) el.style.display = noRes ? 'block' : 'none';
+  };
+  window.onDrawerSearch = function(q){
+    var noRes = filtrarLista('#mob-drawer','mob-drawer-btn','mob-drawer-section', q);
+    var el = document.getElementById('drawerSearchEmpty');
+    if(el) el.style.display = noRes ? 'block' : 'none';
+  };
+  window.onNavSearchKey = function(ev, scope){
+    if(ev.key==='Escape'){
+      ev.target.value='';
+      if(scope==='drawer'){ onDrawerSearch(''); } else { onNavSearch(''); }
+      ev.target.blur();
+    } else if(ev.key==='Enter'){
+      var sel = scope==='drawer' ? '#mob-drawer .mob-drawer-btn' : '.sidebar .nav-btn';
+      var list = Array.prototype.filter.call(document.querySelectorAll(sel), function(b){
+        return b.style.display!=='none' && (b.getAttribute('onclick')||'').indexOf('goHome')===-1;
+      });
+      if(list.length) list[0].click();
+    }
+  };
+
+  // Ctrl/Cmd+K — foco rápido na busca
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) || '';
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+      e.preventDefault();
+      if(window.innerWidth<=768){
+        if(typeof openDrawer==='function') openDrawer();
+        var di=document.getElementById('drawerSearch');
+        if(di) setTimeout(function(){di.focus();},50);
+      } else {
+        var ni=document.getElementById('navSearch');
+        if(ni){ ni.focus(); ni.select(); }
+      }
+    }
+  });
+
+  // Usados recentemente (localStorage, até 5 itens — mesmo padrão do tema natalino)
+  function getRecentes(){
+    try{ return JSON.parse(localStorage.getItem('solariRecentes')||'[]'); }catch(e){ return []; }
+  }
+  window.trackVisit = function(id){
+    if(!id || id==='home') return;
+    try{
+      var hist = getRecentes().filter(function(x){ return x!==id; });
+      hist.unshift(id);
+      localStorage.setItem('solariRecentes', JSON.stringify(hist.slice(0,5)));
+    }catch(e){}
+  };
+  window.renderRecentes = function(){
+    var wrap = document.getElementById('recentesWrap');
+    if(!wrap) return;
+    var hist = getRecentes().filter(function(id){ return TOOL_INDEX[id]; });
+    if(!hist.length){ wrap.style.display='none'; return; }
+    wrap.style.display='';
+    var tiles = wrap.querySelector('.recentes-tiles');
+    if(!tiles) return;
+    tiles.innerHTML = hist.map(function(id){
+      var t = TOOL_INDEX[id];
+      return '<button class="home-tile recente-tile" onclick="goMob(\''+id+'\')"><span class="home-tile-ic">'+t.icon+'</span>'+t.label+'</button>';
+    }).join('');
+  };
+
+  renderRecentes();
+})();
 </script>
 
 <!-- NATAL 2026 — NEVE DISCRETA (remover este bloco após as festas) -->
