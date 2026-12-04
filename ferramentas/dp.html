@@ -153,6 +153,11 @@ header::after{content:'';position:absolute;left:0;bottom:-1px;width:150px;height
 .nf-check.warn .nf-check-ic{color:var(--warning)}
 .nf-check.err .nf-check-ic{color:var(--danger)}
 .nf-check{animation:panelIn .3s ease both}
+.nf-item-fiscal{padding:.7rem 0;border-bottom:1px solid var(--border)}
+.nf-item-fiscal:last-child{border-bottom:none}
+.nf-item-fiscal-hd{font-size:.82rem;margin-bottom:.45rem;overflow:hidden;font-weight:600}
+.nf-tax-line{font-size:.76rem;color:var(--muted);line-height:1.65;margin-bottom:.4rem;padding-left:.1rem}
+.nf-tax-line .tag{margin-left:0;margin-right:7px}
 
 /* FORM */
 .fg{margin-bottom:.85rem}
@@ -2321,11 +2326,23 @@ select option{background:var(--bg2)}
 <!-- ═══════════════════ AUDITORIA DE NOTA FISCAL (NF-e / NFS-e) ═══════════════ -->
 <div id="p-auditoria-nf" class="panel">
 <div class="panel-title">🔎 Auditoria de Nota Fiscal — NF-e / NFS-e</div>
-<div class="ibox">Envie o <strong>XML</strong> da nota (recomendado, permite a análise completa) ou o <strong>PDF</strong> (análise parcial, limitada ao texto legível do arquivo) para uma verificação automática: dígito verificador da chave de acesso, CNPJ/CPF, CFOP, cálculo de impostos e totais. <strong>Tudo roda no seu navegador</strong> — nenhum arquivo é enviado a servidor algum — e esta análise não substitui a consulta oficial no portal da SEFAZ ou da Prefeitura quando houver qualquer dúvida.</div>
+<div class="ibox">Envie o <strong>XML</strong> da nota (recomendado, permite a análise completa) ou o <strong>PDF</strong> (análise parcial, limitada ao texto legível do arquivo) para uma verificação automática: dígito verificador da chave de acesso, CNPJ/CPF, CFOP, <strong>impostos por item (ICMS/ICMS-ST/IPI/PIS/COFINS ou ISS/retenções) e o que cada um significa para o regime do destinatário</strong>. <strong>Tudo roda no seu navegador</strong> — nenhum arquivo é enviado a servidor algum — e esta análise não substitui a consulta oficial no portal da SEFAZ ou da Prefeitura quando houver qualquer dúvida.</div>
+
+<div class="card" style="margin-bottom:1rem">
+  <div class="card-title">1. Regime tributário do destinatário (quem recebe a mercadoria / contrata o serviço)</div>
+  <select id="nf-regime-dest" onchange="nfOnRegimeChange()">
+    <option value="">Selecione para uma análise completa de créditos e retenções...</option>
+    <option value="mei">MEI</option>
+    <option value="simples">Simples Nacional</option>
+    <option value="presumido">Lucro Presumido</option>
+    <option value="real">Lucro Real</option>
+  </select>
+  <p style="font-size:.72rem;color:var(--muted);margin-top:.6rem;margin-bottom:0">Usado para explicar crédito de ICMS/PIS/COFINS e retenções aplicáveis a quem recebe esta nota. Sem essa escolha, a análise cobre apenas a parte estrutural e os valores de impostos, sem a explicação por regime.</p>
+</div>
 
 <div class="g2">
 <div class="card">
-  <div class="card-title">Arquivo da Nota</div>
+  <div class="card-title">2. Arquivo da Nota</div>
   <label class="nf-drop" id="nf-drop" for="nf-file">
     <div class="nf-drop-ic">📤</div>
     <div style="font-size:.85rem;font-weight:600">Clique ou arraste o arquivo aqui</div>
@@ -4680,6 +4697,229 @@ function nfLooksLikeNFSe(doc){
   return Array.from(doc.getElementsByTagName('*')).some(el=>tags.includes(el.tagName.toLowerCase()));
 }
 
+// ─── Auditoria de NF — regime do destinatário + leitura fiscal por item ───
+let NF_REGIME_DEST = '';
+let NF_CURRENT_RESULT = null;
+const NF_REGIME_LABEL = {mei:'MEI', simples:'Simples Nacional', presumido:'Lucro Presumido', real:'Lucro Real'};
+
+function nfNarrativaServico(regime, temPontos){
+  if(!regime) return 'Selecione o regime tributário do destinatário (tomador do serviço) no topo da página para ver aqui o que as retenções desta nota significam na prática.';
+  return 'Como tomador no regime <strong>'+NF_REGIME_LABEL[regime]+'</strong>: a obrigação de reter PIS/COFINS/CSLL, IRRF, INSS ou ISS na fonte, quando aplicável, recai sobre quem paga pelo serviço — isto é, sobre o tomador — e em geral independe do regime tributário do tomador. '+(temPontos?'Confira os pontos abaixo para este caso específico.':'');
+}
+
+(function nfInitRegime(){
+  try{
+    const salvo = localStorage.getItem('solariNfRegimeDest');
+    if(salvo && NF_REGIME_LABEL[salvo]){
+      NF_REGIME_DEST = salvo;
+      const sel = document.getElementById('nf-regime-dest');
+      if(sel) sel.value = salvo;
+    }
+  }catch(e){}
+})();
+
+function nfOnRegimeChange(){
+  const sel = document.getElementById('nf-regime-dest');
+  NF_REGIME_DEST = sel ? sel.value : '';
+  try{ localStorage.setItem('solariNfRegimeDest', NF_REGIME_DEST); }catch(e){}
+  if(!NF_CURRENT_RESULT) return;
+  // Recalcula as explicações por regime sem reprocessar o arquivo
+  NF_CURRENT_RESULT.regime = NF_REGIME_DEST;
+  if(NF_CURRENT_RESULT.itensFiscais){
+    NF_CURRENT_RESULT.resumoFiscal = nfRecalcularRegimeNFe(NF_CURRENT_RESULT.itensFiscais, NF_REGIME_DEST);
+  }
+  if(NF_CURRENT_RESULT.resumoServico){
+    NF_CURRENT_RESULT.resumoServico.narrativaServico = nfNarrativaServico(NF_REGIME_DEST, (NF_CURRENT_RESULT.resumoServico.linhasRetencao||[]).length>0);
+  }
+  nfRenderReport(NF_CURRENT_RESULT);
+}
+
+// Tabela CSOSN (ICMS — Simples Nacional). Fonte: Anexo III-A do Convênio s/nº de 15/12/1970
+// (redação dada pelo Ajuste SINIEF 39/2023) e CGSN 140/2018. O código 201 é mantido com
+// ressalva: há divergência entre fontes sobre o direito a crédito quando há ICMS-ST — por
+// isso a explicação pede confirmação específica em vez de afirmar categoricamente.
+const NF_CSOSN_INFO = {
+  '101':{desc:'Tributada pelo Simples Nacional com permissão de crédito', credito:'sim'},
+  '102':{desc:'Tributada pelo Simples Nacional sem permissão de crédito', credito:'nao'},
+  '103':{desc:'Isenção do ICMS no Simples Nacional para faixa de receita bruta', credito:'nao'},
+  '201':{desc:'Tributada pelo Simples Nacional com permissão de crédito e com cobrança do ICMS por substituição tributária', credito:'confirmar'},
+  '202':{desc:'Tributada pelo Simples Nacional sem permissão de crédito e com cobrança do ICMS por substituição tributária', credito:'nao'},
+  '203':{desc:'Isenção do ICMS no Simples Nacional para faixa de receita bruta e com cobrança do ICMS por substituição tributária', credito:'nao'},
+  '300':{desc:'Imune', credito:'nao'},
+  '400':{desc:'Não tributada pelo Simples Nacional', credito:'nao'},
+  '500':{desc:'ICMS cobrado anteriormente por substituição tributária (substituído) ou por antecipação', credito:'nao'},
+  '900':{desc:'Outros', credito:'depende'}
+};
+// Tabela CST (ICMS — regime normal). Fonte: Convênio s/nº 15/12/1970, Anexo Único.
+const NF_CST_ICMS_INFO = {
+  '00':'Tributada integralmente','10':'Tributada e com cobrança do ICMS por substituição tributária',
+  '20':'Com redução de base de cálculo','30':'Isenta ou não tributada e com cobrança do ICMS por substituição tributária',
+  '40':'Isenta','41':'Não tributada','50':'Suspensão','51':'Diferimento',
+  '60':'ICMS cobrado anteriormente por substituição tributária','70':'Com redução de base de cálculo e cobrança do ICMS por substituição tributária',
+  '90':'Outras'
+};
+
+function nfExtrairGrupoImposto(impostoEl, tagPai){
+  if(!impostoEl) return null;
+  const pai = impostoEl.getElementsByTagName(tagPai)[0];
+  if(!pai) return null;
+  let filho=null;
+  for(let i=0;i<pai.children.length;i++){ filho=pai.children[i]; break; }
+  if(!filho) return null;
+  const t=(tag)=>{ const e=filho.getElementsByTagName(tag)[0]; const v=e?(e.textContent||'').trim():''; return v===''?null:v; };
+  const n=(tag)=>{ const v=t(tag); return v===null?null:parseFloat(v); };
+  return {
+    grupo:filho.tagName, CST:t('CST'), CSOSN:t('CSOSN'),
+    vBC:n('vBC'), pICMS:n('pICMS'), vICMS:n('vICMS'),
+    vBCST:n('vBCST'), pICMSST:n('pICMSST'), vICMSST:n('vICMSST'),
+    pCredSN:n('pCredSN'), vCredICMSSN:n('vCredICMSSN'),
+    vBCSTRet:n('vBCSTRet'), vICMSSTRet:n('vICMSSTRet'),
+    pIPI:n('pIPI'), vIPI:n('vIPI'),
+    pPIS:n('pPIS'), vPIS:n('vPIS'),
+    pCOFINS:n('pCOFINS'), vCOFINS:n('vCOFINS')
+  };
+}
+
+function nfConfereBaseAliqValor(vBC,p,v,label){
+  if(vBC==null||p==null||v==null) return null;
+  const calc=vBC*p/100;
+  if(Math.abs(calc-v)>Math.max(0.02, v*0.01)) return label+': base (R$ '+vBC.toFixed(2)+') × alíquota ('+p.toFixed(2)+'%) = R$ '+calc.toFixed(2)+', mas o valor informado é R$ '+v.toFixed(2)+' — confira.';
+  return null;
+}
+
+function nfExplicaICMS(icms, regime){
+  if(!icms || !icms.grupo) return {texto:'Grupo de ICMS não encontrado neste item.', credito:null};
+  const problemas=[];
+  const pB=nfConfereBaseAliqValor(icms.vBC,icms.pICMS,icms.vICMS,'ICMS'); if(pB) problemas.push(pB);
+  const pST=nfConfereBaseAliqValor(icms.vBCST,icms.pICMSST,icms.vICMSST,'ICMS-ST'); if(pST) problemas.push(pST);
+  if(icms.CSOSN){
+    const info=NF_CSOSN_INFO[icms.CSOSN];
+    let texto='CSOSN '+icms.CSOSN+' — '+(info?info.desc:'código não catalogado')+'.';
+    let credito=null;
+    if(regime==='real'||regime==='presumido'){
+      if(icms.CSOSN==='101'){
+        if(icms.vCredICMSSN!=null){
+          texto+=' Como destinatário fora do Simples Nacional, vocês podem aproveitar o crédito de ICMS indicado na nota: R$ '+icms.vCredICMSSN.toFixed(2)+(icms.pCredSN!=null?' (alíquota '+icms.pCredSN.toFixed(2)+'%)':'')+', conforme art. 23 da LC 123/2006 — desde que a mercadoria seja para revenda ou industrialização (não para uso/consumo ou ativo imobilizado).';
+          credito=icms.vCredICMSSN;
+        } else {
+          texto+=' Este CSOSN permite crédito de ICMS para destinatário fora do Simples, mas a nota não traz o valor do crédito nos campos próprios (pCredSN/vCredICMSSN) — confirme com o emitente.';
+        }
+      } else if(icms.CSOSN==='201'){
+        texto+=' Atenção: há divergência entre fontes sobre o direito a esse crédito quando há substituição tributária (CGSN 140/2018 art. 61, II trata de restrições) — confirme este caso específico antes de orientar o cliente a aproveitar o valor indicado.';
+      } else {
+        texto+=' Este código não dá direito a crédito de ICMS para o destinatário.';
+      }
+    } else if(regime==='simples'||regime==='mei'){
+      texto+=' Como o destinatário também é optante do Simples Nacional (ou MEI), não há aproveitamento de crédito de ICMS nesta operação — o imposto do fornecedor já está embutido no DAS dele.';
+    }
+    return {texto, credito, problemas};
+  } else {
+    const infoTxt=NF_CST_ICMS_INFO[icms.CST];
+    let texto='CST '+(icms.CST||'—')+' — '+(infoTxt||'código não catalogado')+(icms.vICMS!=null?'; ICMS destacado: R$ '+icms.vICMS.toFixed(2):'; sem ICMS destacado')+'.';
+    if(regime==='real'||regime==='presumido'){
+      if(['00','10','20','70','90'].includes(icms.CST) && icms.vICMS){
+        texto+=' O ICMS destacado pode ser apropriado como crédito se a mercadoria for insumo de produção ou para revenda (sistemática não cumulativa) — não se for para uso/consumo ou ativo imobilizado.';
+      } else if(['40','41','50','51','60'].includes(icms.CST)){
+        texto+=' Sem crédito de ICMS nesta operação (isenta, não tributada, com suspensão/diferimento, ou já recolhida por substituição tributária em etapa anterior).';
+      }
+    } else if(regime==='simples'||regime==='mei'){
+      texto+=' Como optante do Simples Nacional/MEI, o destinatário não escritura crédito de ICMS — a apuração é feita pelo regime unificado do Simples, independentemente do ICMS destacado pelo fornecedor.';
+    }
+    return {texto, credito:null, problemas};
+  }
+}
+
+function nfExplicaPISCOFINS(pis, cofins, regime){
+  const vp = pis&&pis.vPIS!=null?pis.vPIS:null;
+  const vc = cofins&&cofins.vCOFINS!=null?cofins.vCOFINS:null;
+  if(vp==null && vc==null) return null;
+  const problemas=[];
+  const pP=nfConfereBaseAliqValor(pis&&pis.vBC,pis&&pis.pPIS,vp,'PIS'); if(pP) problemas.push(pP);
+  const pC=nfConfereBaseAliqValor(cofins&&cofins.vBC,cofins&&cofins.pCOFINS,vc,'COFINS'); if(pC) problemas.push(pC);
+  let texto='PIS: R$ '+(vp!=null?vp.toFixed(2):'0,00')+(pis&&pis.CST?' (CST '+pis.CST+')':'')+' · COFINS: R$ '+(vc!=null?vc.toFixed(2):'0,00')+(cofins&&cofins.CST?' (CST '+cofins.CST+')':'')+'.';
+  if(regime==='real'){
+    texto+=' Lucro Real normalmente apura PIS/COFINS pelo regime não cumulativo (alíquotas padrão 1,65% / 7,6%) com direito a crédito sobre insumos — confirme se os CSTs de crédito (50 a 56) foram usados quando cabível.';
+  } else if(regime==='presumido'){
+    texto+=' Lucro Presumido normalmente apura PIS/COFINS pelo regime cumulativo (alíquotas padrão 0,65% / 3%), sem direito a crédito sobre esta compra.';
+  } else if(regime==='simples'||regime==='mei'){
+    texto+=' Como optante do Simples Nacional/MEI, o destinatário não aproveita crédito de PIS/COFINS — esses valores (quando destacados) referem-se à apuração do emitente, não do destinatário.';
+  }
+  return {texto, problemas};
+}
+
+function nfExplicaIPI(ipi, regime){
+  if(!ipi || ipi.vIPI==null) return null;
+  const problemas=[];
+  const p=nfConfereBaseAliqValor(ipi.vBC,ipi.pIPI,ipi.vIPI,'IPI'); if(p) problemas.push(p);
+  let texto='IPI destacado: R$ '+ipi.vIPI.toFixed(2)+(ipi.CST?' (CST '+ipi.CST+')':'')+'.';
+  if(regime==='real'||regime==='presumido'){
+    texto+=' Pode ser creditado se a mercadoria for insumo de industrialização ou para revenda por estabelecimento equiparado a industrial — não se for para uso/consumo.';
+  } else if(regime==='simples'||regime==='mei'){
+    texto+=' Como optante do Simples Nacional/MEI, o destinatário não escritura crédito de IPI — o imposto já está embutido na apuração do Simples.';
+  }
+  return {texto, problemas};
+}
+
+function nfMontaItensFiscais(dets, regime){
+  const itens=[];
+  dets.forEach((det,idx)=>{
+    const prod=det.getElementsByTagName('prod')[0];
+    const impostoEl=det.getElementsByTagName('imposto')[0];
+    if(!prod) return;
+    const nItem=det.getAttribute('nItem')||(idx+1);
+    const xProd=(prod.getElementsByTagName('xProd')[0]?.textContent||'').trim();
+    const vProd=parseFloat((prod.getElementsByTagName('vProd')[0]?.textContent||'').trim())||0;
+    const icms=nfExtrairGrupoImposto(impostoEl,'ICMS');
+    const ipi=nfExtrairGrupoImposto(impostoEl,'IPI');
+    const pis=nfExtrairGrupoImposto(impostoEl,'PIS');
+    const cofins=nfExtrairGrupoImposto(impostoEl,'COFINS');
+    const icmsInfo=nfExplicaICMS(icms, regime);
+    const ipiInfo=nfExplicaIPI(ipi, regime);
+    const pcInfo=nfExplicaPISCOFINS(pis, cofins, regime);
+    itens.push({nItem, xProd, vProd, icms, ipi, pis, cofins, icmsInfo, ipiInfo, pcInfo});
+  });
+  return itens;
+}
+
+// Recalcula as explicações por regime sem reprocessar o XML — usado quando o
+// contador troca o regime do destinatário depois de já ter enviado o arquivo.
+function nfRecalcularRegimeNFe(itensFiscais, regime){
+  itensFiscais.forEach(it=>{
+    it.icmsInfo=nfExplicaICMS(it.icms, regime);
+    it.ipiInfo=nfExplicaIPI(it.ipi, regime);
+    it.pcInfo=nfExplicaPISCOFINS(it.pis, it.cofins, regime);
+  });
+  return nfResumoFiscalNFe(itensFiscais, regime);
+}
+
+function nfResumoFiscalNFe(itensFiscais, regime){
+  let totalICMS=0, totalICMSST=0, totalIPI=0, totalPIS=0, totalCOFINS=0, totalCredito=0, problemas=[];
+  itensFiscais.forEach(it=>{
+    if(it.icms){
+      if(it.icms.vICMS) totalICMS+=it.icms.vICMS;
+      if(it.icms.vICMSST) totalICMSST+=it.icms.vICMSST;
+      if(it.icms.vCredICMSSN) totalCredito+=it.icms.vCredICMSSN;
+    }
+    if(it.ipiInfo && it.ipiInfo.problemas) problemas=problemas.concat(it.ipiInfo.problemas);
+    if(it.pcInfo && it.pcInfo.problemas) problemas=problemas.concat(it.pcInfo.problemas);
+    if(it.icmsInfo && it.icmsInfo.problemas) problemas=problemas.concat(it.icmsInfo.problemas);
+  });
+  itensFiscais.forEach(it=>{
+    if(it.pcInfo){
+      const vp=(it.pis&&it.pis.vPIS)||0; const vc=(it.cofins&&it.cofins.vCOFINS)||0;
+    }
+  });
+  let narrativa='';
+  if(!regime){
+    narrativa='Selecione o regime tributário do destinatário no topo da página para ver aqui o que estes impostos significam na prática (direito a crédito, retenções aplicáveis etc.).';
+  } else if(regime==='real'||regime==='presumido'){
+    narrativa='Como destinatário no regime <strong>'+NF_REGIME_LABEL[regime]+'</strong>, '+(totalCredito>0?'identificamos <strong>R$ '+totalCredito.toFixed(2)+'</strong> em crédito de ICMS indicado pelo(s) fornecedor(es) do Simples Nacional nesta nota (confira o detalhe por item acima antes de escriturar).':'não há, pelos campos lidos nesta nota, crédito de ICMS do Simples Nacional indicado explicitamente — se a mercadoria for insumo ou para revenda, verifique item a item se o ICMS normal destacado (CST) pode ser creditado.');
+  } else {
+    narrativa='Como destinatário optante do <strong>'+NF_REGIME_LABEL[regime]+'</strong>, nenhum dos impostos desta nota (ICMS, IPI, PIS, COFINS) gera crédito para aproveitamento — a apuração de vocês segue pelo regime unificado (DAS), independentemente do que o fornecedor destacou.';
+  }
+  return {totalICMS,totalICMSST,totalIPI,totalPIS,totalCOFINS,totalCredito,problemas,narrativa};
+}
+
 // ─── NF-e (produtos) ───
 function nfAnalisarNFe(doc){
   const g1=(tag)=>doc.getElementsByTagName(tag)[0]||null;
@@ -4845,9 +5085,20 @@ function nfAnalisarNFe(doc){
     add('ok','Assinatura digital','Presente no XML (a validade criptográfica da assinatura não é verificada por esta ferramenta).');
   }
 
+  const itensFiscais=nfMontaItensFiscais(dets, NF_REGIME_DEST);
+  const resumoFiscal=nfResumoFiscalNFe(itensFiscais, NF_REGIME_DEST);
+  if(resumoFiscal.problemas.length){
+    add('warn','Cálculo de impostos por item',resumoFiscal.problemas.join(' '));
+  } else if(itensFiscais.length){
+    add('ok','Cálculo de impostos por item','Base × alíquota confere com os valores destacados em todos os itens, para os impostos com esses campos preenchidos.');
+  }
+
   return {
     tipo:'NF-e',
     checks,
+    itensFiscais,
+    resumoFiscal,
+    regime:NF_REGIME_DEST,
     meta:{
       chave: chave.length===44?nfFormatChave(chave):'—',
       numero: txt(ide?ide.getElementsByTagName('nNF')[0]:null),
@@ -4906,6 +5157,13 @@ function nfAnalisarNFSe(doc){
   const dataEmissao=txt(findAny(doc,[/^(dataemissao|dataemissaorps|dhemi|datacompetencia)$/i]));
   const numeroNota=txt(findAny(doc,[/^(numero|nnfse|numeronfse)$/i]));
   const codVerif=txt(findAny(doc,[/^(codigoverificacao|codverificacao)$/i]));
+
+  // Retenções — nomes de campo variam por município; leitura best-effort (ver aviso de layout abaixo)
+  const vPis=num(findAny(doc,[/^(valorpis|vpis)$/i]));
+  const vCofins=num(findAny(doc,[/^(valorcofins|vcofins)$/i]));
+  const vCsll=num(findAny(doc,[/^(valorcsll|vcsll)$/i]));
+  const vInss=num(findAny(doc,[/^(valorinss|vinss)$/i]));
+  const vIrrf=num(findAny(doc,[/^(valorirrf|valorir|virrf)$/i]));
 
   let aliqNorm=aliquota;
   if(!isNaN(aliqNorm) && aliqNorm>1) aliqNorm=aliqNorm/100;
@@ -4967,9 +5225,47 @@ function nfAnalisarNFSe(doc){
 
   add('warn','Atenção — layout municipal','O leiaute de NFS-e varia conforme o município emissor. Esta análise usa reconhecimento genérico de campos e pode não cobrir 100% dos casos — em caso de dúvida, confirme também no portal da prefeitura emissora.');
 
+  // ── Retenções (federal + INSS) e o que significam para o tomador ──
+  const regime=NF_REGIME_DEST;
+  const linhasRetencao=[];
+  const somaFederal=(vPis||0)+(vCofins||0)+(vCsll||0);
+  if(somaFederal>0){
+    const pct=!isNaN(vServ)&&vServ>0?(somaFederal/vServ*100):null;
+    let linha='Retenção federal de PIS/COFINS/CSLL identificada nesta nota: R$ '+somaFederal.toFixed(2)+(pct!=null?' ('+pct.toFixed(2)+'% do valor dos serviços)':'')+'.';
+    if(pct!=null){
+      if(Math.abs(pct-4.65)<0.3){
+        linha+=' Compatível com o padrão de 4,65% combinados (0,65% PIS + 3% COFINS + 1% CSLL — Lei 10.833/2003, art. 30) usado em pagamentos de pessoa jurídica a pessoa jurídica.';
+      } else {
+        linha+=' Esse percentual difere do padrão de 4,65% combinados normalmente usado nesses pagamentos — confira se a alíquota aplicada está correta para este caso (pode haver dispensa parcial, exceção, ou erro de cálculo).';
+      }
+    }
+    add('warn','Retenção federal PIS/COFINS/CSLL',linha);
+    linhasRetencao.push(linha);
+  } else {
+    const linha='Nenhuma retenção federal de PIS/COFINS/CSLL identificada nesta nota. Isso é esperado quando o prestador é optante do Simples Nacional, quando o valor está abaixo do limite de dispensa, ou quando o serviço não se enquadra nas hipóteses de retenção (Lei 10.833/2003, art. 30) — confirme com o tomador se a retenção era exigida neste caso específico.';
+    linhasRetencao.push(linha);
+  }
+  if(vInss>0){
+    const linha='Retenção de INSS identificada: R$ '+vInss.toFixed(2)+' — compatível com serviços prestados mediante cessão de mão de obra ou empreitada (limpeza, vigilância, construção civil etc.), alíquota padrão de 11% sobre o valor dos serviços, descontados materiais comprovados (Lei 9.711/98; IN RFB 971/2009).';
+    add('warn','Retenção de INSS',linha);
+    linhasRetencao.push(linha);
+  }
+  if(vIrrf>0){
+    const linha='Retenção de IRRF identificada: R$ '+vIrrf.toFixed(2)+'. As alíquotas variam pelo tipo de serviço (ex.: 1,5% para serviços profissionais como contabilidade, advocacia, consultoria e engenharia — IN RFB 1.234/2012) — confirme se a alíquota aplicada corresponde ao serviço prestado.';
+    add('warn','Retenção de IRRF',linha);
+    linhasRetencao.push(linha);
+  }
+  const retido=/^(1|true|sim)$/i.test(issRetido);
+  if(retido){
+    linhasRetencao.push('O ISS desta nota está marcado como <strong>retido pelo tomador</strong> — confirme se sua empresa (tomadora) de fato já recolheu esse valor à prefeitura, no prazo do município, em vez de repassá-lo ao prestador.');
+  }
+  const narrativaServico=nfNarrativaServico(regime, linhasRetencao.length>0);
+
   return {
     tipo:'NFS-e',
     checks,
+    regime,
+    resumoServico:{vPis,vCofins,vCsll,vInss,vIrrf,somaFederal,linhasRetencao,narrativaServico},
     meta:{
       numero: numeroNota||'—',
       prestador: txt(findAny(prestadorEl,[/^(razaosocial|xnome|nome)$/i]))||'—',
@@ -5051,6 +5347,7 @@ function nfProcessPDFText(text){
 
 // ─── Renderização do relatório (comum a NF-e e NFS-e) ───
 function nfRenderReport(result){
+  NF_CURRENT_RESULT=result;
   const okCount=result.checks.filter(c=>c.status==='ok').length;
   const warnCount=result.checks.filter(c=>c.status==='warn').length;
   const errCount=result.checks.filter(c=>c.status==='err').length;
@@ -5072,6 +5369,42 @@ function nfRenderReport(result){
       </div>
     </div>`).join('');
 
+  const regimeSel = result.regime ? NF_REGIME_LABEL[result.regime] : null;
+
+  // ── Impostos por item (NF-e) ──
+  let impostosHtml='';
+  if(result.itensFiscais && result.itensFiscais.length){
+    const itensHtml=result.itensFiscais.map(it=>{
+      const partes=[];
+      if(it.icmsInfo) partes.push('<div class="nf-tax-line"><span class="tag b">ICMS</span>'+it.icmsInfo.texto+'</div>');
+      if(it.ipiInfo) partes.push('<div class="nf-tax-line"><span class="tag a">IPI</span>'+it.ipiInfo.texto+'</div>');
+      if(it.pcInfo) partes.push('<div class="nf-tax-line"><span class="tag p">PIS/COFINS</span>'+it.pcInfo.texto+'</div>');
+      return `<div class="nf-item-fiscal">
+        <div class="nf-item-fiscal-hd"><strong>Item ${it.nItem}</strong> — ${it.xProd||'—'} <span class="v p" style="float:right">R$ ${it.vProd.toFixed(2)}</span></div>
+        ${partes.join('')}
+      </div>`;
+    }).join('');
+    impostosHtml = `
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">💰 Impostos por item${regimeSel?' — destinatário: '+regimeSel:''}</div>
+      ${itensHtml}
+    </div>
+    <div class="${result.resumoFiscal && result.resumoFiscal.problemas.length?'wbox':'ibox'}" style="margin-top:1rem">${(result.resumoFiscal&&result.resumoFiscal.narrativa)||''}</div>`;
+  }
+
+  // ── Retenções do serviço (NFS-e) ──
+  let retencaoHtml='';
+  if(result.resumoServico){
+    const rs=result.resumoServico;
+    const linhasHtml=(rs.linhasRetencao||[]).map(l=>`<div class="nf-tax-line">${l}</div>`).join('');
+    retencaoHtml = `
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">💰 Retenções do serviço${regimeSel?' — tomador: '+regimeSel:''}</div>
+      ${linhasHtml}
+    </div>
+    <div class="ibox" style="margin-top:1rem">${rs.narrativaServico||''}</div>`;
+  }
+
   document.getElementById('nf-result').innerHTML = `
     <div class="card" style="margin-bottom:1rem">
       <div class="card-title">Resultado — ${result.tipo}</div>
@@ -5082,11 +5415,13 @@ function nfRenderReport(result){
       </div>
       ${metaRows?`<div class="divider"></div><div class="hole">${metaRows}</div>`:''}
     </div>
-    <div class="card">
-      <div class="card-title">Checklist detalhado</div>
+    ${impostosHtml}
+    ${retencaoHtml}
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">Verificação estrutural e documental</div>
       ${checksHtml}
     </div>
-    <div class="ibox" style="margin-top:1rem">ℹ️ Verificação estrutural e matemática automática, feita localmente no seu navegador. Não substitui a consulta oficial da nota no portal da SEFAZ (NF-e) ou da prefeitura (NFS-e) quando houver qualquer dúvida sobre autenticidade.</div>
+    <div class="ibox" style="margin-top:1rem">ℹ️ Verificação automática feita localmente no seu navegador. Não substitui a consulta oficial da nota no portal da SEFAZ (NF-e) ou da prefeitura (NFS-e) quando houver qualquer dúvida sobre autenticidade, nem a análise de um profissional para casos específicos de crédito tributário.</div>
   `;
 }
 
