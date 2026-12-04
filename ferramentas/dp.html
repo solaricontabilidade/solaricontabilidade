@@ -4773,7 +4773,7 @@ function nfExtrairGrupoImposto(impostoEl, tagPai){
   const n=(tag)=>{ const v=t(tag); return v===null?null:parseFloat(v); };
   return {
     grupo:filho.tagName, CST:t('CST'), CSOSN:t('CSOSN'),
-    vBC:n('vBC'), pICMS:n('pICMS'), vICMS:n('vICMS'),
+    vBC:n('vBC'), pICMS:n('pICMS'), vICMS:n('vICMS'), pRedBC:n('pRedBC'),
     vBCST:n('vBCST'), pICMSST:n('pICMSST'), vICMSST:n('vICMSST'),
     pCredSN:n('pCredSN'), vCredICMSSN:n('vCredICMSSN'),
     vBCSTRet:n('vBCSTRet'), vICMSSTRet:n('vICMSSTRet'),
@@ -5039,6 +5039,36 @@ function nfAliquotaInterestadualEsperada(ufEmit, ufDest){
   return linha[ufDest];
 }
 
+// Detecta item coberto pelo Convênio ICMS 52/91 (redução de base nacional para máquinas e
+// equipamentos industriais — Anexo I — e máquinas e implementos agrícolas — Anexo II) pela
+// CARGA EFETIVA (vICMS/vProd), que o convênio fixa em 4 valores possíveis para a saída
+// interestadual. Detectado isso, a Cláusula quinta do próprio convênio manda o ESTADO DE
+// DESTINO também reduzir a base ao calcular o DIFAL/complementação de entrada, de forma que a
+// carga TOTAL (o que já saiu + o que falta) feche no percentual "interno" do mesmo Anexo — e
+// não na alíquota interna cheia do estado. Isso costuma reduzir bastante a complementação em
+// relação à fórmula padrão, inclusive para optante do Simples Nacional.
+// Fonte: texto do Convênio ICMS 52/91 (cláusulas 1ª, 2ª e 5ª), via normaslegais.com.br — NÃO é
+// a íntegra oficial nem confirma como o Tocantins regulamentou a cláusula 5ª para o Simples
+// Nacional especificamente; há 3 Consultas da SEFAZ-TO sobre esse tema exato que não
+// conseguimos abrir ainda (rate limit da fonte): Consulta nº 59/2023, nº 27/2021 e nº 28/2016.
+// CONFIRME nessas consultas (ou com a planilha que uma contabilidade anterior já usava) antes
+// de usar este valor num relatório definitivo — por isso mostramos como sugestão à parte, sem
+// somar automaticamente no resumo do DARE/GNRE.
+const NF_CONVENIO_52_ALVOS = [
+  {efetivo:4.10, anexo:'II — máquinas e implementos agrícolas', alvoInterno:5.60},
+  {efetivo:7.00, anexo:'II — máquinas e implementos agrícolas', alvoInterno:5.60},
+  {efetivo:5.14, anexo:'I — máquinas e equipamentos industriais', alvoInterno:8.80},
+  {efetivo:8.80, anexo:'I — máquinas e equipamentos industriais', alvoInterno:8.80}
+];
+function nfInfoConvenio52(icms, vProd){
+  if(!icms || icms.pRedBC==null || icms.vICMS==null || !vProd) return null;
+  const efetivo = (icms.vICMS/vProd)*100;
+  const alvo = NF_CONVENIO_52_ALVOS.find(a=>Math.abs(a.efetivo-efetivo)<0.12);
+  if(!alvo) return null;
+  const complementacaoSugerida = Math.max(0, (alvo.alvoInterno - efetivo)/100 * vProd);
+  return {efetivo, anexo:alvo.anexo, alvoInterno:alvo.alvoInterno, complementacaoSugerida};
+}
+
 // Monta, para UM item, o bloco de "ICMS a pagar na entrada" com calculadora: o contador
 // informa a alíquota interna do estado de destino (dado que varia por produto/estado e não
 // temos como saber com segurança) e a ferramenta calcula o valor e mostra o memorial na hora.
@@ -5101,6 +5131,20 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, u
         (aliqPadrao ? '<div style="opacity:.75;font-size:.72rem;margin-top:.15rem">'+aliqPadrao.nota+'</div>' : '')+
         '<div class="nf-memo" id="nf-entrada-'+idKey+'">Calculando…</div>'+
         '</div>');
+      // Possível benefício adicional: item com carga efetiva batendo num dos 4 percentuais do
+      // Convênio ICMS 52/91 (máquinas/equipamentos industriais — Anexo I — ou máquinas e
+      // implementos agrícolas — Anexo II). Mostrado À PARTE do cálculo padrão acima — não soma
+      // no resumo do DARE/GNRE — porque a Cláusula 5ª desse convênio manda o destino reduzir a
+      // base também, e não confirmamos como o Tocantins regulamentou isso para o Simples.
+      const conv52 = nfInfoConvenio52(icms, item.vProd);
+      if(conv52){
+        partes.push('<div class="nf-tax-line" style="border-color:var(--success)"><span class="tag g">🌾 BENEFÍCIO?</span>'+
+          'A carga efetiva deste item (R$ '+icms.vICMS.toFixed(2)+' / R$ '+item.vProd.toFixed(2)+' = '+conv52.efetivo.toFixed(2)+'%) bate com o <strong>Convênio ICMS 52/91, Anexo '+conv52.anexo+'</strong> — benefício nacional de redução de base para essas mercadorias. '+
+          'A Cláusula 5ª desse convênio manda o <strong>estado de destino também reduzir a base</strong> ao cobrar o diferencial/complementação de entrada, de forma que a carga TOTAL (o que já saiu + o que falta) feche em <strong>'+conv52.alvoInterno.toFixed(2)+'%</strong> do valor do produto — não na alíquota interna cheia do estado. '+
+          'Se isso se confirmar, a complementação ficaria por volta de R$ '+conv52.complementacaoSugerida.toFixed(2)+' (= ('+conv52.alvoInterno.toFixed(2)+'% − '+conv52.efetivo.toFixed(2)+'%) × R$ '+item.vProd.toFixed(2)+') — bem menor que o cálculo padrão acima, que não considera esse convênio.'+
+          '<div style="opacity:.75;font-size:.72rem;margin-top:.3rem">Isso é uma SUGESTÃO para conferência, não substitui o cálculo acima nem entra no resumo do DARE/GNRE. Encontramos 3 Consultas da SEFAZ-TO exatamente sobre esse tema (Convênio 52/91 + diferencial de alíquota) que ainda não conseguimos abrir — Consulta nº 59/2023, nº 27/2021 e nº 28/2016 — confirme nelas, ou na planilha que uma contabilidade anterior já usava para isso, antes de aplicar.</div>'+
+          '</div>');
+      }
     } else if(icms && icms.CSOSN){
       partes.push('<div class="nf-tax-line"><span class="tag r">ICMS ENTRADA</span>'+
         '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Fornecedor optante do Simples Nacional (CSOSN '+icms.CSOSN+') — o ICMS não vem "destacado" à alíquota cheia como num fornecedor do regime normal, então a conta simples de base×diferença de alíquota não se aplica da mesma forma. Calcule com base na alíquota efetiva informada pelo fornecedor '+(icms.pCredSN!=null?'(pCredSN '+icms.pCredSN.toFixed(2)+'%)':'')+' e na legislação específica do estado de destino para compras de optantes do Simples.</div>');
