@@ -4996,18 +4996,22 @@ function nfRedutorBaseInfo(ufDest, ano){
 // sempre mostramos o aviso. "fecp" é o adicional de Fundo de Combate à Pobreza que alguns
 // estados cobram sobre certas mercadorias (não sobre todas) — mostramos separado, por cima do
 // modal, para não embutir um adicional que pode não se aplicar ao produto da nota.
-// Fontes cruzadas (dez/2026): contaazul.com/blog/tabela-de-aliquota-interestadual (atualizado
-// 28/07/2026) e treeunfe.com.br/blog/tabela-icms-2026 (28/01/2026) — ambas de terceiros, não a
-// legislação oficial de cada estado; confirme no RICMS/SEFAZ local antes de um relatório final.
+// FONTE: planilha "Aliquotas_ICMS.xlsx" fornecida pelo próprio escritório (substitui a tabela
+// anterior, que vinha de 3 blogs de terceiros cruzados em dez/2026). Atenção: em algumas UFs
+// (AL, BA, PE, PI, PR, RO) essa pesquisa anterior tinha encontrado valores ligeiramente
+// MAIORES — possíveis aumentos de 2024/2025 que a planilha pode não refletir ainda. Mantivemos
+// o valor da planilha por ser a fonte que o escritório trouxe; vale conferir essas 6 UFs no
+// RICMS/SEFAZ local se usar em um relatório definitivo para cliente.
 const NF_ALIQ_INTERNA_UF = {
-  AC:{modal:19,   fecp:0}, AL:{modal:20.5, fecp:1}, AP:{modal:18,   fecp:0}, AM:{modal:20,   fecp:0},
-  BA:{modal:20.5, fecp:0}, CE:{modal:20,   fecp:0}, DF:{modal:20,   fecp:0}, ES:{modal:17,   fecp:0},
-  GO:{modal:19,   fecp:0}, MA:{modal:23,   fecp:0}, MT:{modal:17,   fecp:0}, MS:{modal:17,   fecp:0},
-  MG:{modal:18,   fecp:0}, PA:{modal:19,   fecp:0}, PB:{modal:20,   fecp:0}, PR:{modal:19.5, fecp:0},
-  PE:{modal:20.5, fecp:0}, PI:{modal:22.5, fecp:0}, RJ:{modal:20,   fecp:2}, RN:{modal:20,   fecp:0},
-  RS:{modal:17,   fecp:0}, RO:{modal:19.5, fecp:0}, RR:{modal:20,   fecp:0}, SC:{modal:17,   fecp:0},
-  SP:{modal:18,   fecp:0}, SE:{modal:19,   fecp:1}, TO:{modal:20,   fecp:0}
+  AC:{modal:19, fecp:0}, AL:{modal:20, fecp:1}, AM:{modal:20, fecp:0}, AP:{modal:18, fecp:0},
+  BA:{modal:20, fecp:0}, CE:{modal:20, fecp:0}, DF:{modal:20, fecp:0}, ES:{modal:17, fecp:0},
+  GO:{modal:19, fecp:0}, MA:{modal:23, fecp:0}, MG:{modal:18, fecp:0}, MS:{modal:17, fecp:0},
+  MT:{modal:17, fecp:0}, PA:{modal:19, fecp:0}, PB:{modal:20, fecp:0}, PE:{modal:20, fecp:0},
+  PI:{modal:22, fecp:0}, PR:{modal:19, fecp:0}, RJ:{modal:20, fecp:2}, RN:{modal:20, fecp:0},
+  RO:{modal:19, fecp:0}, RR:{modal:20, fecp:0}, RS:{modal:17, fecp:0}, SC:{modal:17, fecp:0},
+  SE:{modal:19, fecp:1}, SP:{modal:18, fecp:0}, TO:{modal:20, fecp:0}
 };
+const NF_UF_COM_POSSIVEL_AUMENTO_NAO_REFLETIDO = ['AL','BA','PE','PI','PR','RO'];
 function nfAliquotaInternaPadrao(ufDest){
   const d = NF_ALIQ_INTERNA_UF[ufDest];
   if(!d) return null;
@@ -5015,7 +5019,24 @@ function nfAliquotaInternaPadrao(ufDest){
   let nota = 'Alíquota modal (padrão/geral) de '+ufDest+': '+d.modal.toFixed(2)+'%'+
     (d.fecp>0 ? ' + '+d.fecp.toFixed(2)+'% de FECP (Fundo de Combate à Pobreza, cobrado só sobre certas mercadorias) = '+total.toFixed(2)+'% pré-preenchido.' : ' (pré-preenchido).');
   nota += ' É a alíquota GERAL do estado — produtos com regra própria (combustíveis, energia, comunicação, bebidas, cigarros etc.) podem ter alíquota específica diferente. Confira se o produto desta nota se enquadra e ajuste o campo se necessário.';
+  if(NF_UF_COM_POSSIVEL_AUMENTO_NAO_REFLETIDO.includes(ufDest)){
+    nota += ' <strong>Atenção:</strong> pesquisas recentes indicam que '+ufDest+' pode ter uma alíquota mais alta que esta (possível aumento de 2024/2025) — confirme no RICMS/SEFAZ local antes de um relatório definitivo.';
+  }
   return {total, modal:d.modal, fecp:d.fecp, nota};
+}
+
+// Tabela OFICIAL (mesma planilha do escritório) de alíquota ICMS interestadual esperada por par
+// origem→destino — usada só para CONFERÊNCIA: comparamos com a alíquota que o fornecedor já
+// destacou na nota (icms.pICMS) e avisamos se divergir, sem recalcular nem substituir o valor
+// da nota. Não cobre a exceção de 4% para mercadoria com conteúdo de importação >40%
+// (Resolução do Senado nº 13/2012) — quando a nota tiver FCI/indicação de importado, a
+// divergência pode ser esperada e não é erro.
+const NF_ALIQ_INTERESTADUAL_UF = {"AC":{"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"AL":{"AC":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"AM":{"AC":12,"AL":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"AP":{"AC":12,"AL":12,"AM":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"BA":{"AC":12,"AL":12,"AM":12,"AP":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"CE":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"DF":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"ES":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"GO":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"MA":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"MG":{"AC":7,"AL":7,"AM":7,"AP":7,"BA":7,"CE":7,"DF":7,"ES":7,"GO":7,"MA":7,"MS":7,"MT":7,"PA":7,"PB":7,"PE":7,"PI":7,"PR":12,"RJ":12,"RN":7,"RO":7,"RR":7,"RS":12,"SC":12,"SE":7,"SP":12,"TO":7},"MS":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"MT":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"PA":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"PB":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"PE":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"PI":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"PR":{"AC":7,"AL":7,"AM":7,"AP":7,"BA":7,"CE":7,"DF":7,"ES":7,"GO":7,"MA":7,"MG":12,"MS":7,"MT":7,"PA":7,"PB":7,"PE":7,"PI":7,"RJ":12,"RN":7,"RO":7,"RR":7,"RS":12,"SC":12,"SE":7,"SP":12,"TO":7},"RJ":{"AC":7,"AL":7,"AM":7,"AP":7,"BA":7,"CE":7,"DF":7,"ES":7,"GO":7,"MA":7,"MG":12,"MS":7,"MT":7,"PA":7,"PB":7,"PE":7,"PI":7,"PR":12,"RN":7,"RO":7,"RR":7,"RS":12,"SC":12,"SE":7,"SP":12,"TO":7},"RN":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"RO":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"RR":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RS":12,"SC":12,"SE":12,"SP":12,"TO":12},"RS":{"AC":7,"AL":7,"AM":7,"AP":7,"BA":7,"CE":7,"DF":7,"ES":7,"GO":7,"MA":7,"MG":12,"MS":7,"MT":7,"PA":7,"PB":7,"PE":7,"PI":7,"PR":12,"RJ":12,"RN":7,"RO":7,"RR":7,"SC":12,"SE":7,"SP":12,"TO":7},"SC":{"AC":7,"AL":7,"AM":7,"AP":7,"BA":7,"CE":7,"DF":7,"ES":7,"GO":7,"MA":7,"MG":12,"MS":7,"MT":7,"PA":7,"PB":7,"PE":7,"PI":7,"PR":12,"RJ":12,"RN":7,"RO":7,"RR":7,"RS":12,"SE":7,"SP":12,"TO":7},"SE":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SP":12,"TO":12},"SP":{"AC":7,"AL":7,"AM":7,"AP":7,"BA":7,"CE":7,"DF":7,"ES":7,"GO":7,"MA":7,"MG":12,"MS":7,"MT":7,"PA":7,"PB":7,"PE":7,"PI":7,"PR":12,"RJ":12,"RN":7,"RO":7,"RR":7,"RS":12,"SC":12,"SE":7,"TO":7},"TO":{"AC":12,"AL":12,"AM":12,"AP":12,"BA":12,"CE":12,"DF":12,"ES":12,"GO":12,"MA":12,"MG":12,"MS":12,"MT":12,"PA":12,"PB":12,"PE":12,"PI":12,"PR":12,"RJ":12,"RN":12,"RO":12,"RR":12,"RS":12,"SC":12,"SE":12,"SP":12}};
+function nfAliquotaInterestadualEsperada(ufEmit, ufDest){
+  if(!ufEmit || !ufDest || ufEmit===ufDest) return null;
+  const linha = NF_ALIQ_INTERESTADUAL_UF[ufEmit];
+  if(!linha || linha[ufDest]==null) return null;
+  return linha[ufDest];
 }
 
 // Monta, para UM item, o bloco de "ICMS a pagar na entrada" com calculadora: o contador
@@ -5023,7 +5044,7 @@ function nfAliquotaInternaPadrao(ufDest){
 // temos como saber com segurança) e a ferramenta calcula o valor e mostra o memorial na hora.
 // Só aparece para itens cujo ICMS do fornecedor tem CST normal com pICMS (CSOSN do Simples não
 // "destaca" ICMS do mesmo jeito — ver nota no texto).
-function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest){
+function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, ufEmit){
   if(!interestadual) return '';
   const partes=[];
   const cls = nfClassificaCFOPEntrada(item.cfop);
@@ -5058,8 +5079,20 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest){
       // produtos com regra própria (combustível, energia, comunicação etc.) têm alíquota
       // diferente da modal.
       const aliqPadrao = nfAliquotaInternaPadrao(ufDest);
+      // Confere a alíquota interestadual já destacada na nota contra a tabela oficial
+      // origem→destino (mesma planilha do escritório) — só avisa, não recalcula nem substitui
+      // o valor da nota, já que a exceção de 4% (conteúdo de importação, Resolução Senado
+      // 13/2012) não é verificável aqui e pode explicar uma divergência legítima.
+      const esperada = nfAliquotaInterestadualEsperada(ufEmit, ufDest);
+      let confereInterestadual = '';
+      if(esperada!=null){
+        const bate = Math.abs(esperada - icms.pICMS) < 0.05;
+        confereInterestadual = bate
+          ? ' <span style="color:var(--success)">✓ confere com a tabela oficial '+ufEmit+'→'+ufDest+' ('+esperada.toFixed(2)+'%)</span>.'
+          : ' <span style="color:var(--warning)">⚠ a tabela oficial '+ufEmit+'→'+ufDest+' prevê '+esperada.toFixed(2)+'%, diferente do destacado — confira se é conteúdo de importação &gt;40% (Resolução Senado 13/2012, aliq. 4%) ou erro na nota</span>.';
+      }
       partes.push('<div class="nf-tax-line"><span class="tag r">ICMS ENTRADA</span>'+
-        '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Base: R$ '+icms.vBC.toFixed(2)+' · alíquota interestadual destacada: '+icms.pICMS.toFixed(2)+'%. '+
+        '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Base: R$ '+icms.vBC.toFixed(2)+' · alíquota interestadual destacada: '+icms.pICMS.toFixed(2)+'%.'+confereInterestadual+' '+
         'Alíquota interna de '+(ufDest||'destino')+' para este produto: '+
         '<input type="number" step="0.01" min="0" max="33" style="width:64px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" '+
         'data-base="'+icms.vBC.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" data-mecanismo="'+mecanismo.replace(/"/g,'&quot;')+'" data-item="'+(item.nItem||'')+'" '+
@@ -5733,7 +5766,7 @@ function nfRenderReport(result){
       if(it.ipiInfo) partes.push('<div class="nf-tax-line"><span class="tag a">IPI</span>'+it.ipiInfo.texto+'</div>');
       if(it.pcInfo) partes.push('<div class="nf-tax-line"><span class="tag p">PIS/COFINS</span>'+it.pcInfo.texto+'</div>');
       if(it.ibscbsInfo) partes.push('<div class="nf-tax-line"><span class="tag g">CBS/IBS</span>'+it.ibscbsInfo.texto+'</div>');
-      partes.push(nfBlocoICMSEntradaItem(it, result.regime, result.indFinal, result.interestadual, result.ufDest));
+      partes.push(nfBlocoICMSEntradaItem(it, result.regime, result.indFinal, result.interestadual, result.ufDest, result.ufEmit));
       return `<div class="nf-item-fiscal">
         <div class="nf-item-fiscal-hd"><strong>Item ${it.nItem}</strong> — ${it.xProd||'—'} <span class="v p" style="float:right">R$ ${it.vProd.toFixed(2)}</span></div>
         ${partes.join('')}
