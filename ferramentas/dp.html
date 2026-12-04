@@ -4988,6 +4988,36 @@ function nfRedutorBaseInfo(ufDest, ano){
   return null;
 }
 
+// Tabela de alíquotas internas "modais" (padrão/geral) de ICMS por UF, para pré-preencher o
+// campo de alíquota interna da calculadora — o contador NÃO precisa mais digitar de cabeça.
+// É a alíquota GERAL de cada estado; produtos com regra própria (combustíveis, energia
+// elétrica, comunicação, bebidas alcoólicas, cigarros, embarcações/aeronaves de luxo etc.)
+// costumam ter alíquota ESPECÍFICA diferente da modal — por isso o campo continua editável e
+// sempre mostramos o aviso. "fecp" é o adicional de Fundo de Combate à Pobreza que alguns
+// estados cobram sobre certas mercadorias (não sobre todas) — mostramos separado, por cima do
+// modal, para não embutir um adicional que pode não se aplicar ao produto da nota.
+// Fontes cruzadas (dez/2026): contaazul.com/blog/tabela-de-aliquota-interestadual (atualizado
+// 28/07/2026) e treeunfe.com.br/blog/tabela-icms-2026 (28/01/2026) — ambas de terceiros, não a
+// legislação oficial de cada estado; confirme no RICMS/SEFAZ local antes de um relatório final.
+const NF_ALIQ_INTERNA_UF = {
+  AC:{modal:19,   fecp:0}, AL:{modal:20.5, fecp:1}, AP:{modal:18,   fecp:0}, AM:{modal:20,   fecp:0},
+  BA:{modal:20.5, fecp:0}, CE:{modal:20,   fecp:0}, DF:{modal:20,   fecp:0}, ES:{modal:17,   fecp:0},
+  GO:{modal:19,   fecp:0}, MA:{modal:23,   fecp:0}, MT:{modal:17,   fecp:0}, MS:{modal:17,   fecp:0},
+  MG:{modal:18,   fecp:0}, PA:{modal:19,   fecp:0}, PB:{modal:20,   fecp:0}, PR:{modal:19.5, fecp:0},
+  PE:{modal:20.5, fecp:0}, PI:{modal:22.5, fecp:0}, RJ:{modal:20,   fecp:2}, RN:{modal:20,   fecp:0},
+  RS:{modal:17,   fecp:0}, RO:{modal:19.5, fecp:0}, RR:{modal:20,   fecp:0}, SC:{modal:17,   fecp:0},
+  SP:{modal:18,   fecp:0}, SE:{modal:19,   fecp:1}, TO:{modal:20,   fecp:0}
+};
+function nfAliquotaInternaPadrao(ufDest){
+  const d = NF_ALIQ_INTERNA_UF[ufDest];
+  if(!d) return null;
+  const total = d.modal + d.fecp;
+  let nota = 'Alíquota modal (padrão/geral) de '+ufDest+': '+d.modal.toFixed(2)+'%'+
+    (d.fecp>0 ? ' + '+d.fecp.toFixed(2)+'% de FECP (Fundo de Combate à Pobreza, cobrado só sobre certas mercadorias) = '+total.toFixed(2)+'% pré-preenchido.' : ' (pré-preenchido).');
+  nota += ' É a alíquota GERAL do estado — produtos com regra própria (combustíveis, energia, comunicação, bebidas, cigarros etc.) podem ter alíquota específica diferente. Confira se o produto desta nota se enquadra e ajuste o campo se necessário.';
+  return {total, modal:d.modal, fecp:d.fecp, nota};
+}
+
 // Monta, para UM item, o bloco de "ICMS a pagar na entrada" com calculadora: o contador
 // informa a alíquota interna do estado de destino (dado que varia por produto/estado e não
 // temos como saber com segurança) e a ferramenta calcula o valor e mostra o memorial na hora.
@@ -5023,13 +5053,20 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest){
           'value="'+(redutorInfo?redutorInfo.percentual:'0')+'" id="nf-redutor-'+idKey+'" oninput="nfCalcEntrada(\''+idKey+'\')"> %'+
           '<div style="opacity:.75;font-size:.72rem;margin-top:.15rem">'+(redutorInfo?redutorInfo.nota:'Confirme na legislação do estado de destino se há redutor de base para esta conta antes de preencher — cada estado tem sua própria regra (ou nenhuma); não presumimos 0% nem outro valor sem fonte.')+'</div>';
       }
+      // Pré-preenche a alíquota interna com a alíquota modal (padrão/geral) do estado de
+      // destino — o contador não precisa mais digitar de cabeça. Continua editável porque
+      // produtos com regra própria (combustível, energia, comunicação etc.) têm alíquota
+      // diferente da modal.
+      const aliqPadrao = nfAliquotaInternaPadrao(ufDest);
       partes.push('<div class="nf-tax-line"><span class="tag r">ICMS ENTRADA</span>'+
         '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Base: R$ '+icms.vBC.toFixed(2)+' · alíquota interestadual destacada: '+icms.pICMS.toFixed(2)+'%. '+
         'Alíquota interna de '+(ufDest||'destino')+' para este produto: '+
         '<input type="number" step="0.01" min="0" max="33" style="width:64px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" '+
-        'data-base="'+icms.vBC.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" id="nf-aliqinterna-'+idKey+'" oninput="nfCalcEntrada(\''+idKey+'\')"> %'+
+        'data-base="'+icms.vBC.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" data-mecanismo="'+mecanismo.replace(/"/g,'&quot;')+'" data-item="'+(item.nItem||'')+'" '+
+        'value="'+(aliqPadrao?aliqPadrao.total.toFixed(2):'')+'" id="nf-aliqinterna-'+idKey+'" oninput="nfCalcEntrada(\''+idKey+'\')"> %'+
         redutorCampo+
-        '<div class="nf-memo" id="nf-entrada-'+idKey+'">Informe a alíquota interna para calcular o valor e ver o memorial.</div>'+
+        (aliqPadrao ? '<div style="opacity:.75;font-size:.72rem;margin-top:.15rem">'+aliqPadrao.nota+'</div>' : '')+
+        '<div class="nf-memo" id="nf-entrada-'+idKey+'">Calculando…</div>'+
         '</div>');
     } else if(icms && icms.CSOSN){
       partes.push('<div class="nf-tax-line"><span class="tag r">ICMS ENTRADA</span>'+
@@ -5576,6 +5613,11 @@ function nfProcessPDFText(text){
 // Calculadora ao vivo do ICMS a pagar na entrada: o contador digita a alíquota interna do
 // estado de destino (o único dado que não temos como saber com segurança) e aqui mesmo
 // calculamos o valor e montamos o memorial, sem precisar reprocessar o arquivo nem sair da tela.
+// Guarda o valor calculado de cada item (por idKey) para somar no resumo geral — usado para
+// deixar pronto o total a recolher (ex.: para emitir o DARE/GNRE avulso). Zerado a cada novo
+// relatório renderizado (nfRenderReport).
+let NF_ENTRADA_VALORES = {};
+
 function nfCalcEntrada(idKey){
   const aliqEl=document.getElementById('nf-aliqinterna-'+idKey);
   const redutorEl=document.getElementById('nf-redutor-'+idKey);
@@ -5585,28 +5627,64 @@ function nfCalcEntrada(idKey){
   const aliqInter=parseFloat(aliqEl.dataset.aliqinter);
   const aliqInterna=parseFloat(aliqEl.value);
   const redutor=redutorEl ? (parseFloat(redutorEl.value)||0) : 0;
+  const mecanismo=aliqEl.dataset.mecanismo||'ICMS entrada';
+  const itemLabel=aliqEl.dataset.item||'';
   if(isNaN(aliqInterna)){
     out.innerHTML='Informe a alíquota interna para calcular o valor e ver o memorial.';
+    delete NF_ENTRADA_VALORES[idKey];
+    nfAtualizaResumoEntrada();
     return;
   }
   if(aliqInterna<=aliqInter){
     out.innerHTML='Alíquota interna informada ('+aliqInterna.toFixed(2)+'%) não é maior que a interestadual já destacada ('+aliqInter.toFixed(2)+'%) — normalmente não há valor a complementar.';
+    delete NF_ENTRADA_VALORES[idKey];
+    nfAtualizaResumoEntrada();
     return;
   }
   const diferenca=aliqInterna-aliqInter;
+  let valor;
   if(redutor>0){
     const baseReduzida=base*(1-redutor/100);
-    const valor=baseReduzida*diferenca/100;
+    valor=baseReduzida*diferenca/100;
     out.innerHTML='Memorial: base reduzida = R$ '+base.toFixed(2)+' × (1 − '+redutor.toFixed(2)+'%) = <strong>R$ '+baseReduzida.toFixed(2)+'</strong>. '+
       'Complemento = R$ '+baseReduzida.toFixed(2)+' × ('+aliqInterna.toFixed(2)+'% − '+aliqInter.toFixed(2)+'%) = R$ '+baseReduzida.toFixed(2)+' × '+diferenca.toFixed(2)+'% = <strong>R$ '+valor.toFixed(2)+' a recolher</strong>';
   } else {
-    const valor=base*diferenca/100;
+    valor=base*diferenca/100;
     out.innerHTML='Memorial: R$ '+base.toFixed(2)+' × ('+aliqInterna.toFixed(2)+'% − '+aliqInter.toFixed(2)+'%) = R$ '+base.toFixed(2)+' × '+diferenca.toFixed(2)+'% = <strong>R$ '+valor.toFixed(2)+' a recolher</strong>';
   }
+  NF_ENTRADA_VALORES[idKey] = {valor, mecanismo, item:itemLabel};
+  nfAtualizaResumoEntrada();
+}
+
+// Soma todos os valores de ICMS entrada já calculados (um por item/mecanismo) e mostra o total
+// geral + o total por mecanismo — já no formato para preencher um DARE/GNRE avulso por código
+// de receita (cada mecanismo costuma ter um código próprio no estado de destino, que não
+// inventamos aqui — confira no portal da SEFAZ de destino).
+function nfAtualizaResumoEntrada(){
+  const el=document.getElementById('nf-resumo-entrada-geral');
+  if(!el) return;
+  const vals=Object.values(NF_ENTRADA_VALORES);
+  if(!vals.length){
+    el.innerHTML='Informe a alíquota interna (já pré-preenchida quando possível) em cada item abaixo para ver aqui o total a recolher.';
+    return;
+  }
+  const porMecanismo={};
+  let total=0;
+  vals.forEach(v=>{
+    total += v.valor;
+    porMecanismo[v.mecanismo] = (porMecanismo[v.mecanismo]||0) + v.valor;
+  });
+  const linhas = Object.entries(porMecanismo).map(([mec,soma])=>
+    '<div class="hole-row"><span class="d">'+mec+'</span><span class="rv"></span><span class="v p">R$ '+soma.toFixed(2)+'</span></div>'
+  ).join('');
+  el.innerHTML = '<div class="hole">'+linhas+'</div>'+
+    '<div class="hole-row" style="margin-top:.4rem;border-top:1px solid var(--border);padding-top:.4rem"><span class="d"><strong>Total geral a recolher na entrada</strong></span><span class="rv"></span><span class="v p"><strong>R$ '+total.toFixed(2)+'</strong></span></div>'+
+    '<div style="opacity:.75;font-size:.72rem;margin-top:.4rem">Some isso ao que mais faltar (ex.: ICMS-ST sinalizado nos itens, se houver, que não entra nesta soma por depender de MVA/pauta que esta ferramenta não calcula). Para emitir o DARE/GNRE avulso, use o código de receita correspondente a cada mecanismo no portal da SEFAZ do estado de destino — não inventamos códigos aqui.</div>';
 }
 
 function nfRenderReport(result){
   NF_CURRENT_RESULT=result;
+  NF_ENTRADA_VALORES={};
   const okCount=result.checks.filter(c=>c.status==='ok').length;
   const warnCount=result.checks.filter(c=>c.status==='warn').length;
   const errCount=result.checks.filter(c=>c.status==='err').length;
@@ -5639,6 +5717,9 @@ function nfRenderReport(result){
       <div class="card" style="margin-top:1rem;border-color:var(--accent)">
         <div class="card-title">🧾 ICMS a pagar na entrada (operação interestadual)${regimeSel?' — destinatário: '+regimeSel:''}</div>
         <div class="nf-tax-line">${entrada.texto}</div>
+        <div class="divider"></div>
+        <div style="font-weight:600;margin-bottom:.3rem">📋 Resumo para o DARE/GNRE avulso</div>
+        <div id="nf-resumo-entrada-geral">Calculando…</div>
       </div>`;
     }
   }
@@ -5698,6 +5779,14 @@ function nfRenderReport(result){
     </div>
     <div class="ibox" style="margin-top:1rem">ℹ️ Verificação automática feita localmente no seu navegador. Não substitui a consulta oficial da nota no portal da SEFAZ (NF-e) ou da prefeitura (NFS-e) quando houver qualquer dúvida sobre autenticidade, nem a análise de um profissional para casos específicos de crédito tributário.</div>
   `;
+
+  // Dispara o cálculo inicial de cada item que já veio com alíquota interna pré-preenchida
+  // (tabela modal por UF) e de qualquer redutor pré-preenchido (ex.: Tocantins), para o resumo
+  // do DARE/GNRE já nascer populado, sem o contador precisar clicar em nada.
+  document.querySelectorAll('input[id^="nf-aliqinterna-"]').forEach(el=>{
+    if(el.value!=='') nfCalcEntrada(el.id.replace('nf-aliqinterna-',''));
+  });
+  nfAtualizaResumoEntrada();
 }
 
 // Swipe para fechar drawer
