@@ -4951,7 +4951,8 @@ function nfExplicaICMSEntrada(regime, interestadual, indFinal, ufEmit, ufDest){
     return {texto: rota+'Como é venda interestadual para <strong>consumidor final</strong> (indFinal=1), aplica-se o <strong>DIFAL de consumidor final</strong> (EC 87/2015, Convênio ICMS 236/2021) em todos os itens. Veja o cálculo (com calculadora: informe a alíquota interna de '+(ufDest||'destino')+' e o valor sai na hora) em cada item, na seção "Impostos por item" abaixo. A responsabilidade pelo recolhimento (emitente ou destinatário) depende de quem é contribuinte do ICMS — confirme no XML/contrato quem já recolheu esse valor antes de cobrar novamente do cliente.'};
   }
   let texto = rota+'Dependendo do item, até três mecanismos diferentes de ICMS podem incidir na entrada, cada um com sua própria regra: <strong>complementação de alíquota do Simples Nacional</strong> (LC 123/2006 art. 13, §1º, XIII, "g" — quando o destinatário é optante do Simples/MEI e a compra é para revenda/industrialização), <strong>diferencial de alíquota por uso e consumo ou ativo imobilizado</strong> (CF art. 155, §2º, VII/VIII — vale para qualquer regime, identificado pelo CFOP do item, ex: x.556 ou x.551) e <strong>ICMS-ST</strong> (quando o produto tem CEST e a substituição tributária não veio aplicada nesta nota). ';
-  texto += 'Cada item foi classificado individualmente pelo seu próprio CFOP — não assumimos que todos os itens da nota seguem a mesma regra. Veja o mecanismo identificado, o memorial e a calculadora (informe a alíquota interna de '+(ufDest||'destino')+' para este produto) em cada item, na seção "Impostos por item" abaixo.';
+  texto += 'Cada item foi classificado individualmente pelo seu próprio CFOP — não assumimos que todos os itens da nota seguem a mesma regra. Veja o mecanismo identificado, o memorial e a calculadora (informe a alíquota interna de '+(ufDest||'destino')+' para este produto) em cada item, na seção "Impostos por item" abaixo. ';
+  texto += '<strong>Atenção:</strong> a legislação de cada estado de destino tem suas próprias regras para essa conta — isso não é uma fórmula nacional única. Alguns estados preveem um <strong>redutor na base de cálculo</strong> antes de aplicar a complementação de alíquota do Simples Nacional (é o caso de Tocantins — Lei 1.303/2002, art. 1º-A, com a redação dada pela Lei nº 4.629/2025: 75% de 2022 a 2026, caindo para 50% em 2027 e 25% em 2028; confirme a vigência no SEFAZ-TO antes de usar em um relatório definitivo). Quando o destino for Tocantins, a calculadora de cada item já vem com esse campo pré-preenchido para conferência — para os demais estados, consulte a legislação local e preencha o redutor manualmente se houver.';
   return {texto};
 }
 
@@ -4963,6 +4964,28 @@ function nfClassificaCFOPEntrada(cfop){
   if(!cfop || cfop.length<4) return {usoConsumo:false, ativoImobilizado:false};
   const fim=cfop.slice(-3);
   return {usoConsumo: fim==='556', ativoImobilizado: fim==='551'};
+}
+
+// Redutor de base de cálculo da COMPLEMENTAÇÃO DE ALÍQUOTA DO SIMPLES NACIONAL (compra
+// interestadual para revenda/industrialização por optante do Simples/MEI) previsto na
+// legislação do estado de destino — NÃO é um redutor nacional único, cada estado tem a sua
+// própria regra (ou nenhuma). Só preenchemos aqui o que temos como conferir numa fonte oficial;
+// para qualquer outro estado o campo some em branco e o contador decide com base na legislação
+// local, nunca presumimos 0% nem qualquer outro valor.
+// Tocantins: Lei 1.303/2002, art. 1º-A, com a redação dada pela Lei nº 4.629, de 17/01/2025
+// (que substituiu o cronograma de uma MP anterior, de 08/01/2024, que previa queda já em
+// 2025/2026) — cronograma vigente: 75% de 2022 a 2026, caindo para 50% em 2027 e 25% em 2028.
+// Ou seja, em 2026 o redutor é 75% (base reduzida = 25% do valor contábil), não 25%.
+function nfRedutorBaseInfo(ufDest, ano){
+  if(ufDest==='TO'){
+    const tabela={2022:75, 2023:75, 2024:75, 2025:75, 2026:75, 2027:50, 2028:25};
+    const anoRef = (ano && tabela[ano]!=null) ? ano : 2026;
+    return {
+      percentual: tabela[anoRef],
+      nota: 'Tocantins prevê redutor na base de cálculo da complementação de alíquota do Simples Nacional para compra interestadual destinada à revenda (Lei 1.303/2002, art. 1º-A, com a redação dada pela Lei nº 4.629/2025): 75% de 2022 a 2026, 50% em 2027, 25% em 2028 (valor pré-preenchido para '+anoRef+'). Essa lei substituiu um cronograma anterior de uma MP de jan/2024 que previa queda para 25% já em 2026 — confirme a vigência no SEFAZ-TO antes de usar este valor num relatório definitivo.'
+    };
+  }
+  return null;
 }
 
 // Monta, para UM item, o bloco de "ICMS a pagar na entrada" com calculadora: o contador
@@ -4988,11 +5011,24 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest){
     const temPICMS = icms && icms.grupo && !icms.CSOSN && icms.vBC!=null && icms.pICMS!=null;
     if(temPICMS){
       const idKey=item.nItem+'-'+Math.round(Math.random()*1e6);
+      // O redutor de base só se aplica à complementação de alíquota do Simples Nacional
+      // (compra para revenda/industrialização) — não ao DIFAL de consumidor final nem ao
+      // diferencial de uso e consumo/ativo imobilizado, que têm base e regra próprias.
+      const isComplementacaoSimples = indFinal!=='1' && !(cls.usoConsumo||cls.ativoImobilizado) && (regime==='simples'||regime==='mei');
+      const redutorInfo = isComplementacaoSimples ? nfRedutorBaseInfo(ufDest) : null;
+      let redutorCampo='';
+      if(isComplementacaoSimples){
+        redutorCampo = ' · Redutor de base previsto no estado de destino (0 se não houver): '+
+          '<input type="number" step="0.01" min="0" max="100" style="width:56px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" '+
+          'value="'+(redutorInfo?redutorInfo.percentual:'0')+'" id="nf-redutor-'+idKey+'" oninput="nfCalcEntrada(\''+idKey+'\')"> %'+
+          '<div style="opacity:.75;font-size:.72rem;margin-top:.15rem">'+(redutorInfo?redutorInfo.nota:'Confirme na legislação do estado de destino se há redutor de base para esta conta antes de preencher — cada estado tem sua própria regra (ou nenhuma); não presumimos 0% nem outro valor sem fonte.')+'</div>';
+      }
       partes.push('<div class="nf-tax-line"><span class="tag r">ICMS ENTRADA</span>'+
         '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Base: R$ '+icms.vBC.toFixed(2)+' · alíquota interestadual destacada: '+icms.pICMS.toFixed(2)+'%. '+
         'Alíquota interna de '+(ufDest||'destino')+' para este produto: '+
         '<input type="number" step="0.01" min="0" max="33" style="width:64px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" '+
-        'data-base="'+icms.vBC.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" data-idkey="'+idKey+'" oninput="nfCalcEntrada(this)"> %'+
+        'data-base="'+icms.vBC.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" id="nf-aliqinterna-'+idKey+'" oninput="nfCalcEntrada(\''+idKey+'\')"> %'+
+        redutorCampo+
         '<div class="nf-memo" id="nf-entrada-'+idKey+'">Informe a alíquota interna para calcular o valor e ver o memorial.</div>'+
         '</div>');
     } else if(icms && icms.CSOSN){
@@ -5540,12 +5576,15 @@ function nfProcessPDFText(text){
 // Calculadora ao vivo do ICMS a pagar na entrada: o contador digita a alíquota interna do
 // estado de destino (o único dado que não temos como saber com segurança) e aqui mesmo
 // calculamos o valor e montamos o memorial, sem precisar reprocessar o arquivo nem sair da tela.
-function nfCalcEntrada(el){
-  const base=parseFloat(el.dataset.base);
-  const aliqInter=parseFloat(el.dataset.aliqinter);
-  const aliqInterna=parseFloat(el.value);
-  const out=document.getElementById('nf-entrada-'+el.dataset.idkey);
-  if(!out) return;
+function nfCalcEntrada(idKey){
+  const aliqEl=document.getElementById('nf-aliqinterna-'+idKey);
+  const redutorEl=document.getElementById('nf-redutor-'+idKey);
+  const out=document.getElementById('nf-entrada-'+idKey);
+  if(!aliqEl || !out) return;
+  const base=parseFloat(aliqEl.dataset.base);
+  const aliqInter=parseFloat(aliqEl.dataset.aliqinter);
+  const aliqInterna=parseFloat(aliqEl.value);
+  const redutor=redutorEl ? (parseFloat(redutorEl.value)||0) : 0;
   if(isNaN(aliqInterna)){
     out.innerHTML='Informe a alíquota interna para calcular o valor e ver o memorial.';
     return;
@@ -5555,8 +5594,15 @@ function nfCalcEntrada(el){
     return;
   }
   const diferenca=aliqInterna-aliqInter;
-  const valor=base*diferenca/100;
-  out.innerHTML='Memorial: R$ '+base.toFixed(2)+' × ('+aliqInterna.toFixed(2)+'% − '+aliqInter.toFixed(2)+'%) = R$ '+base.toFixed(2)+' × '+diferenca.toFixed(2)+'% = <strong>R$ '+valor.toFixed(2)+' a recolher</strong>';
+  if(redutor>0){
+    const baseReduzida=base*(1-redutor/100);
+    const valor=baseReduzida*diferenca/100;
+    out.innerHTML='Memorial: base reduzida = R$ '+base.toFixed(2)+' × (1 − '+redutor.toFixed(2)+'%) = <strong>R$ '+baseReduzida.toFixed(2)+'</strong>. '+
+      'Complemento = R$ '+baseReduzida.toFixed(2)+' × ('+aliqInterna.toFixed(2)+'% − '+aliqInter.toFixed(2)+'%) = R$ '+baseReduzida.toFixed(2)+' × '+diferenca.toFixed(2)+'% = <strong>R$ '+valor.toFixed(2)+' a recolher</strong>';
+  } else {
+    const valor=base*diferenca/100;
+    out.innerHTML='Memorial: R$ '+base.toFixed(2)+' × ('+aliqInterna.toFixed(2)+'% − '+aliqInter.toFixed(2)+'%) = R$ '+base.toFixed(2)+' × '+diferenca.toFixed(2)+'% = <strong>R$ '+valor.toFixed(2)+' a recolher</strong>';
+  }
 }
 
 function nfRenderReport(result){
