@@ -4940,6 +4940,22 @@ function nfExplicaIBSCBS(ibscbs, regime){
   return {texto:texto+memoHtml, problemas:[]};
 }
 
+// ICMS a pagar "na entrada" por operação interestadual — um dos pontos mais perguntados
+// pelos clientes. Não recalculamos a alíquota interna do estado de destino (varia por
+// produto/estado e muda com frequência); explicamos QUAL mecanismo se aplica e o que falta
+// confirmar, para o contador não deixar essa dúvida sem resposta nem arriscar um número errado.
+function nfExplicaICMSEntrada(regime, interestadual, indFinal, ufEmit, ufDest){
+  if(!interestadual) return null;
+  const rota='Operação interestadual: '+(ufEmit||'?')+' → '+(ufDest||'?')+'. ';
+  if(indFinal==='1'){
+    return {texto: rota+'Como é venda interestadual para <strong>consumidor final</strong> (indFinal=1), aplica-se o <strong>DIFAL de consumidor final</strong> (EC 87/2015, Convênio ICMS 236/2021): a diferença entre a alíquota interna do estado de destino ('+(ufDest||'—')+') e a alíquota interestadual utilizada nesta nota, mais o Fundo de Combate à Pobreza (FCP) quando aplicável ao produto/estado. A responsabilidade pelo recolhimento (emitente ou destinatário) depende de quem é contribuinte do ICMS — confirme no XML/contrato quem já recolheu esse valor antes de cobrar novamente do cliente.'};
+  }
+  if(regime==='simples'||regime==='mei'){
+    return {texto: rota+'Como o destinatário é optante do <strong>Simples Nacional/MEI</strong> e esta compra interestadual é para revenda ou industrialização (não é consumidor final), o que normalmente se aplica é a <strong>antecipação tributária / diferencial de alíquota do Simples Nacional</strong> (LC 123/2006 art. 13, §1º, XIII, "g"): a diferença entre a alíquota interna do estado de destino ('+(ufDest||'—')+') para este produto e a alíquota interestadual já destacada nesta nota ('+'confira o percentual em cada item acima). <strong>Sim, geralmente há ICMS a recolher na entrada</strong> — mas o percentual exato e eventuais benefícios/isenções (alguns estados estendem o mesmo convênio do item para essa antecipação) dependem do RICMS do estado de destino para este NCM. Consulte a legislação de '+(ufDest||'—')+' antes de calcular o valor a recolher.'};
+  }
+  return {texto: rota+'Como o destinatário não é optante do Simples Nacional, a diferença entre a alíquota interna e a interestadual normalmente é tratada dentro da apuração mensal do ICMS (débito/crédito), e não como um recolhimento isolado na entrada — mas confirme se o estado de destino ('+(ufDest||'—')+') exige alguma antecipação específica para este produto ou regime especial.'};
+}
+
 function nfMontaItensFiscais(dets, regime, legendaCST){
   legendaCST = legendaCST || {};
   const itens=[];
@@ -5169,6 +5185,11 @@ function nfAnalisarNFe(doc){
   const legendaCST=nfExtraiLegendaCST(doc);
   const itensFiscais=nfMontaItensFiscais(dets, NF_REGIME_DEST, legendaCST);
   const resumoFiscal=nfResumoFiscalNFe(itensFiscais, NF_REGIME_DEST);
+
+  const ufEmit=txt(emit?emit.getElementsByTagName('UF')[0]:null);
+  const ufDest=txt(dest?dest.getElementsByTagName('UF')[0]:null);
+  const indFinal=txt(ide?ide.getElementsByTagName('indFinal')[0]:null);
+  const interestadual = !!(ufEmit && ufDest && ufEmit!==ufDest);
   if(resumoFiscal.problemas.length){
     add('warn','Cálculo de impostos por item',resumoFiscal.problemas.join(' '));
   } else if(itensFiscais.length){
@@ -5181,6 +5202,7 @@ function nfAnalisarNFe(doc){
     itensFiscais,
     resumoFiscal,
     regime:NF_REGIME_DEST,
+    ufEmit, ufDest, indFinal, interestadual,
     meta:{
       chave: chave.length===44?nfFormatChave(chave):'—',
       numero: txt(ide?ide.getElementsByTagName('nNF')[0]:null),
@@ -5482,6 +5504,19 @@ function nfRenderReport(result){
 
   const regimeSel = result.regime ? NF_REGIME_LABEL[result.regime] : null;
 
+  // ── ICMS a pagar na entrada (operação interestadual) — card em destaque ──
+  let entradaHtml='';
+  if(result.interestadual){
+    const entrada = nfExplicaICMSEntrada(result.regime, result.interestadual, result.indFinal, result.ufEmit, result.ufDest);
+    if(entrada){
+      entradaHtml = `
+      <div class="card" style="margin-top:1rem;border-color:var(--accent)">
+        <div class="card-title">🧾 ICMS a pagar na entrada (operação interestadual)${regimeSel?' — destinatário: '+regimeSel:''}</div>
+        <div class="nf-tax-line">${entrada.texto}</div>
+      </div>`;
+    }
+  }
+
   // ── Impostos por item (NF-e) ──
   let impostosHtml='';
   if(result.itensFiscais && result.itensFiscais.length){
@@ -5527,6 +5562,7 @@ function nfRenderReport(result){
       </div>
       ${metaRows?`<div class="divider"></div><div class="hole">${metaRows}</div>`:''}
     </div>
+    ${entradaHtml}
     ${impostosHtml}
     ${retencaoHtml}
     <div class="card" style="margin-top:1rem">
