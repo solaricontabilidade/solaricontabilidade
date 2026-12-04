@@ -158,6 +158,9 @@ header::after{content:'';position:absolute;left:0;bottom:-1px;width:150px;height
 .nf-item-fiscal-hd{font-size:.82rem;margin-bottom:.45rem;overflow:hidden;font-weight:600}
 .nf-tax-line{font-size:.76rem;color:var(--muted);line-height:1.65;margin-bottom:.4rem;padding-left:.1rem}
 .nf-tax-line .tag{margin-left:0;margin-right:7px}
+.nf-memo{font-size:.72rem;color:var(--muted);opacity:.85;margin:.25rem 0 0 0;padding-left:.1rem}
+.nf-memo .ok-dot{color:var(--success)}
+.nf-memo .err-dot{color:var(--danger);font-weight:700}
 
 /* FORM */
 .fg{margin-bottom:.85rem}
@@ -4780,18 +4783,74 @@ function nfExtrairGrupoImposto(impostoEl, tagPai){
   };
 }
 
-function nfConfereBaseAliqValor(vBC,p,v,label){
-  if(vBC==null||p==null||v==null) return null;
-  const calc=vBC*p/100;
-  if(Math.abs(calc-v)>Math.max(0.02, v*0.01)) return label+': base (R$ '+vBC.toFixed(2)+') × alíquota ('+p.toFixed(2)+'%) = R$ '+calc.toFixed(2)+', mas o valor informado é R$ '+v.toFixed(2)+' — confira.';
-  return null;
+// Extrai o grupo IBSCBS (CBS/IBS da Reforma Tributária — Nota Técnica 2025.002-RTC).
+// Estrutura diferente dos demais grupos: CST e cClassTrib ficam direto em <IBSCBS>,
+// e os valores ficam em <gIBSCBS>/<gCBS>/<gIBSUF>/<gIBSMun> — sem sub-tag por situação.
+function nfExtrairIBSCBS(impostoEl){
+  if(!impostoEl) return null;
+  const ibscbs = impostoEl.getElementsByTagName('IBSCBS')[0];
+  if(!ibscbs) return null;
+  const t=(tag,ctx)=>{ const e=(ctx||ibscbs).getElementsByTagName(tag)[0]; const v=e?(e.textContent||'').trim():''; return v===''?null:v; };
+  const n=(tag,ctx)=>{ const v=t(tag,ctx); return v===null?null:parseFloat(v); };
+  const gIBSCBS = ibscbs.getElementsByTagName('gIBSCBS')[0];
+  const gCBS = gIBSCBS ? gIBSCBS.getElementsByTagName('gCBS')[0] : null;
+  const gIBSUF = gIBSCBS ? gIBSCBS.getElementsByTagName('gIBSUF')[0] : null;
+  const gIBSMun = gIBSCBS ? gIBSCBS.getElementsByTagName('gIBSMun')[0] : null;
+  return {
+    CST:t('CST'), cClassTrib:t('cClassTrib'),
+    vBC: gIBSCBS? n('vBC',gIBSCBS) : null,
+    pCBS: gCBS? n('pCBS',gCBS) : null, vCBS: gCBS? n('vCBS',gCBS) : null,
+    pIBSUF: gIBSUF? n('pIBSUF',gIBSUF) : null, vIBSUF: gIBSUF? n('vIBSUF',gIBSUF) : null,
+    pIBSMun: gIBSMun? n('pIBSMun',gIBSMun) : null, vIBSMun: gIBSMun? n('vIBSMun',gIBSMun) : null,
+    vIBS: gIBSCBS? n('vIBS',gIBSCBS) : null
+  };
 }
 
-function nfExplicaICMS(icms, regime){
-  if(!icms || !icms.grupo) return {texto:'Grupo de ICMS não encontrado neste item.', credito:null};
+// Procura, no texto livre da própria nota (informações complementares / de interesse do
+// Fisco), uma legenda que explique os códigos de situação tributária usados — padrão comum
+// em muitos emissores: "00 - TRIBUTADO INTEGRALMENTE, 20 - COM REDUCAO BASE CALCULO...".
+// Quando encontrada, citamos o texto do próprio emitente em vez de tentar reconstituir a
+// regra (convênios de redução de base variam por estado, produto e têm prazo de vigência).
+function nfExtraiLegendaCST(doc){
+  const infAdic = doc.getElementsByTagName('infAdic')[0];
+  if(!infAdic) return {};
+  const infCpl = (infAdic.getElementsByTagName('infCpl')[0]?.textContent||'');
+  const infAdFisco = (infAdic.getElementsByTagName('infAdFisco')[0]?.textContent||'');
+  const texto = infCpl+' '+infAdFisco;
+  const legenda={};
+  const re=/\b(\d{2})\s*-\s*([^,|.]{6,160})/g;
+  let m;
+  while((m=re.exec(texto))!==null){
+    const cst=m[1], desc=m[2].trim();
+    if(!legenda[cst]) legenda[cst]=desc;
+  }
+  return legenda;
+}
+
+// Memorial de cálculo: sempre mostra a conta (base × alíquota = valor), não só se bateu ou não —
+// é isso que permite ao contador conferir e usar o resultado num relatório para o cliente.
+function nfMemorialCalculo(vBC,p,v,label){
+  if(vBC==null||p==null||v==null) return null;
+  const calc=vBC*p/100;
+  const ok=Math.abs(calc-v)<=Math.max(0.02, v*0.01);
+  const texto='<div class="nf-memo">'+label+': R$ '+vBC.toFixed(2)+' × '+p.toFixed(2)+'% = R$ '+calc.toFixed(2)+
+    (ok?' <span class="ok-dot">✓ confere com o valor destacado</span>'
+        :' <span class="err-dot">⚠ valor destacado é R$ '+v.toFixed(2)+' — confira</span>')+'</div>';
+  const problema=ok?null:(label+': base (R$ '+vBC.toFixed(2)+') × alíquota ('+p.toFixed(2)+'%) = R$ '+calc.toFixed(2)+', mas o valor informado é R$ '+v.toFixed(2)+' — confira.');
+  return {texto, ok, problema};
+}
+
+function nfExplicaICMS(icms, regime, cBenef, legendaTxt){
+  if(!icms || !icms.grupo) return {texto:'Grupo de ICMS não encontrado neste item.', credito:null, problemas:[]};
   const problemas=[];
-  const pB=nfConfereBaseAliqValor(icms.vBC,icms.pICMS,icms.vICMS,'ICMS'); if(pB) problemas.push(pB);
-  const pST=nfConfereBaseAliqValor(icms.vBCST,icms.pICMSST,icms.vICMSST,'ICMS-ST'); if(pST) problemas.push(pST);
+  let memoHtml='';
+  const mB=nfMemorialCalculo(icms.vBC,icms.pICMS,icms.vICMS,'ICMS'); if(mB){ memoHtml+=mB.texto; if(mB.problema) problemas.push(mB.problema); }
+  const mST=nfMemorialCalculo(icms.vBCST,icms.pICMSST,icms.vICMSST,'ICMS-ST'); if(mST){ memoHtml+=mST.texto; if(mST.problema) problemas.push(mST.problema); }
+  const beneficioHtml = cBenef ? (
+    '<div class="nf-memo">Código de benefício fiscal (cBenef): <strong>'+cBenef+'</strong>.'+
+    (legendaTxt?' Segundo o texto da própria nota: "'+legendaTxt+'."':'')+
+    ' Confirme a vigência e o percentual exatos na legislação do estado do emitente antes de aplicar o mesmo tratamento em notas futuras — convênios de redução de base costumam ter prazo de vigência limitado.</div>'
+  ) : '';
   if(icms.CSOSN){
     const info=NF_CSOSN_INFO[icms.CSOSN];
     let texto='CSOSN '+icms.CSOSN+' — '+(info?info.desc:'código não catalogado')+'.';
@@ -4812,7 +4871,7 @@ function nfExplicaICMS(icms, regime){
     } else if(regime==='simples'||regime==='mei'){
       texto+=' Como o destinatário também é optante do Simples Nacional (ou MEI), não há aproveitamento de crédito de ICMS nesta operação — o imposto do fornecedor já está embutido no DAS dele.';
     }
-    return {texto, credito, problemas};
+    return {texto:texto+memoHtml+beneficioHtml, credito, problemas};
   } else {
     const infoTxt=NF_CST_ICMS_INFO[icms.CST];
     let texto='CST '+(icms.CST||'—')+' — '+(infoTxt||'código não catalogado')+(icms.vICMS!=null?'; ICMS destacado: R$ '+icms.vICMS.toFixed(2):'; sem ICMS destacado')+'.';
@@ -4825,7 +4884,7 @@ function nfExplicaICMS(icms, regime){
     } else if(regime==='simples'||regime==='mei'){
       texto+=' Como optante do Simples Nacional/MEI, o destinatário não escritura crédito de ICMS — a apuração é feita pelo regime unificado do Simples, independentemente do ICMS destacado pelo fornecedor.';
     }
-    return {texto, credito:null, problemas};
+    return {texto:texto+memoHtml+beneficioHtml, credito:null, problemas};
   }
 }
 
@@ -4834,8 +4893,9 @@ function nfExplicaPISCOFINS(pis, cofins, regime){
   const vc = cofins&&cofins.vCOFINS!=null?cofins.vCOFINS:null;
   if(vp==null && vc==null) return null;
   const problemas=[];
-  const pP=nfConfereBaseAliqValor(pis&&pis.vBC,pis&&pis.pPIS,vp,'PIS'); if(pP) problemas.push(pP);
-  const pC=nfConfereBaseAliqValor(cofins&&cofins.vBC,cofins&&cofins.pCOFINS,vc,'COFINS'); if(pC) problemas.push(pC);
+  let memoHtml='';
+  const mP=nfMemorialCalculo(pis&&pis.vBC,pis&&pis.pPIS,vp,'PIS'); if(mP){ memoHtml+=mP.texto; if(mP.problema) problemas.push(mP.problema); }
+  const mC=nfMemorialCalculo(cofins&&cofins.vBC,cofins&&cofins.pCOFINS,vc,'COFINS'); if(mC){ memoHtml+=mC.texto; if(mC.problema) problemas.push(mC.problema); }
   let texto='PIS: R$ '+(vp!=null?vp.toFixed(2):'0,00')+(pis&&pis.CST?' (CST '+pis.CST+')':'')+' · COFINS: R$ '+(vc!=null?vc.toFixed(2):'0,00')+(cofins&&cofins.CST?' (CST '+cofins.CST+')':'')+'.';
   if(regime==='real'){
     texto+=' Lucro Real normalmente apura PIS/COFINS pelo regime não cumulativo (alíquotas padrão 1,65% / 7,6%) com direito a crédito sobre insumos — confirme se os CSTs de crédito (50 a 56) foram usados quando cabível.';
@@ -4844,23 +4904,44 @@ function nfExplicaPISCOFINS(pis, cofins, regime){
   } else if(regime==='simples'||regime==='mei'){
     texto+=' Como optante do Simples Nacional/MEI, o destinatário não aproveita crédito de PIS/COFINS — esses valores (quando destacados) referem-se à apuração do emitente, não do destinatário.';
   }
-  return {texto, problemas};
+  return {texto:texto+memoHtml, problemas};
 }
 
 function nfExplicaIPI(ipi, regime){
   if(!ipi || ipi.vIPI==null) return null;
   const problemas=[];
-  const p=nfConfereBaseAliqValor(ipi.vBC,ipi.pIPI,ipi.vIPI,'IPI'); if(p) problemas.push(p);
+  let memoHtml='';
+  const m=nfMemorialCalculo(ipi.vBC,ipi.pIPI,ipi.vIPI,'IPI'); if(m){ memoHtml+=m.texto; if(m.problema) problemas.push(m.problema); }
   let texto='IPI destacado: R$ '+ipi.vIPI.toFixed(2)+(ipi.CST?' (CST '+ipi.CST+')':'')+'.';
   if(regime==='real'||regime==='presumido'){
     texto+=' Pode ser creditado se a mercadoria for insumo de industrialização ou para revenda por estabelecimento equiparado a industrial — não se for para uso/consumo.';
   } else if(regime==='simples'||regime==='mei'){
     texto+=' Como optante do Simples Nacional/MEI, o destinatário não escritura crédito de IPI — o imposto já está embutido na apuração do Simples.';
   }
-  return {texto, problemas};
+  return {texto:texto+memoHtml, problemas};
 }
 
-function nfMontaItensFiscais(dets, regime){
+// CBS/IBS (Reforma Tributária, Nota Técnica 2025.002-RTC): em 2026, ano de testes, segundo o
+// Comunicado Conjunto RFB/CGIBS (dez/2025), esses valores NÃO geram cobrança real, NÃO geram
+// crédito aproveitável, e NÃO substituem nem compensam PIS/COFINS, ICMS ou ISS — que seguem
+// sendo apurados e pagos normalmente. Por isso não tratamos divergência de cálculo aqui como
+// inconsistência da nota (são valores de simulação), apenas mostramos o memorial para conferência.
+function nfExplicaIBSCBS(ibscbs, regime){
+  if(!ibscbs || (ibscbs.vCBS==null && ibscbs.vIBSUF==null && ibscbs.vIBSMun==null && ibscbs.vIBS==null)) return null;
+  const totalIBS = ibscbs.vIBS!=null ? ibscbs.vIBS : ((ibscbs.vIBSUF||0)+(ibscbs.vIBSMun||0));
+  let memoHtml='';
+  const mC=nfMemorialCalculo(ibscbs.vBC,ibscbs.pCBS,ibscbs.vCBS,'CBS'); if(mC) memoHtml+=mC.texto;
+  const pIBStotal=(ibscbs.pIBSUF||0)+(ibscbs.pIBSMun||0);
+  const mI=nfMemorialCalculo(ibscbs.vBC,pIBStotal||null,totalIBS,'IBS'); if(mI) memoHtml+=mI.texto;
+  let texto='CBS: R$ '+(ibscbs.vCBS!=null?ibscbs.vCBS.toFixed(2):'0,00')+(ibscbs.pCBS!=null?' ('+ibscbs.pCBS.toFixed(2)+'%)':'')+
+    ' · IBS: R$ '+totalIBS.toFixed(2)+(pIBStotal?' ('+pIBStotal.toFixed(2)+'%)':'')+
+    (ibscbs.cClassTrib?' · cClassTrib '+ibscbs.cClassTrib:'')+'.';
+  texto+=' Estes são valores de <strong>teste</strong> da Reforma Tributária — em 2026, ano de testes (Comunicado Conjunto RFB/CGIBS, dez/2025), eles não geram cobrança real, não geram crédito aproveitável e não substituem nem compensam PIS/COFINS, ICMS ou ISS, que continuam sendo apurados e pagos normalmente. Nenhuma ação é necessária quanto a este valor em 2026.';
+  return {texto:texto+memoHtml, problemas:[]};
+}
+
+function nfMontaItensFiscais(dets, regime, legendaCST){
+  legendaCST = legendaCST || {};
   const itens=[];
   dets.forEach((det,idx)=>{
     const prod=det.getElementsByTagName('prod')[0];
@@ -4869,14 +4950,18 @@ function nfMontaItensFiscais(dets, regime){
     const nItem=det.getAttribute('nItem')||(idx+1);
     const xProd=(prod.getElementsByTagName('xProd')[0]?.textContent||'').trim();
     const vProd=parseFloat((prod.getElementsByTagName('vProd')[0]?.textContent||'').trim())||0;
+    const cBenef=(prod.getElementsByTagName('cBenef')[0]?.textContent||'').trim()||null;
     const icms=nfExtrairGrupoImposto(impostoEl,'ICMS');
     const ipi=nfExtrairGrupoImposto(impostoEl,'IPI');
     const pis=nfExtrairGrupoImposto(impostoEl,'PIS');
     const cofins=nfExtrairGrupoImposto(impostoEl,'COFINS');
-    const icmsInfo=nfExplicaICMS(icms, regime);
+    const ibscbs=nfExtrairIBSCBS(impostoEl);
+    const legendaTxt = (icms && icms.CST && legendaCST[icms.CST]) ? legendaCST[icms.CST] : null;
+    const icmsInfo=nfExplicaICMS(icms, regime, cBenef, legendaTxt);
     const ipiInfo=nfExplicaIPI(ipi, regime);
     const pcInfo=nfExplicaPISCOFINS(pis, cofins, regime);
-    itens.push({nItem, xProd, vProd, icms, ipi, pis, cofins, icmsInfo, ipiInfo, pcInfo});
+    const ibscbsInfo=nfExplicaIBSCBS(ibscbs, regime);
+    itens.push({nItem, xProd, vProd, cBenef, legendaTxt, icms, ipi, pis, cofins, ibscbs, icmsInfo, ipiInfo, pcInfo, ibscbsInfo});
   });
   return itens;
 }
@@ -4885,9 +4970,10 @@ function nfMontaItensFiscais(dets, regime){
 // contador troca o regime do destinatário depois de já ter enviado o arquivo.
 function nfRecalcularRegimeNFe(itensFiscais, regime){
   itensFiscais.forEach(it=>{
-    it.icmsInfo=nfExplicaICMS(it.icms, regime);
+    it.icmsInfo=nfExplicaICMS(it.icms, regime, it.cBenef, it.legendaTxt);
     it.ipiInfo=nfExplicaIPI(it.ipi, regime);
     it.pcInfo=nfExplicaPISCOFINS(it.pis, it.cofins, regime);
+    it.ibscbsInfo=nfExplicaIBSCBS(it.ibscbs, regime);
   });
   return nfResumoFiscalNFe(itensFiscais, regime);
 }
@@ -4903,11 +4989,6 @@ function nfResumoFiscalNFe(itensFiscais, regime){
     if(it.ipiInfo && it.ipiInfo.problemas) problemas=problemas.concat(it.ipiInfo.problemas);
     if(it.pcInfo && it.pcInfo.problemas) problemas=problemas.concat(it.pcInfo.problemas);
     if(it.icmsInfo && it.icmsInfo.problemas) problemas=problemas.concat(it.icmsInfo.problemas);
-  });
-  itensFiscais.forEach(it=>{
-    if(it.pcInfo){
-      const vp=(it.pis&&it.pis.vPIS)||0; const vc=(it.cofins&&it.cofins.vCOFINS)||0;
-    }
   });
   let narrativa='';
   if(!regime){
@@ -5085,7 +5166,8 @@ function nfAnalisarNFe(doc){
     add('ok','Assinatura digital','Presente no XML (a validade criptográfica da assinatura não é verificada por esta ferramenta).');
   }
 
-  const itensFiscais=nfMontaItensFiscais(dets, NF_REGIME_DEST);
+  const legendaCST=nfExtraiLegendaCST(doc);
+  const itensFiscais=nfMontaItensFiscais(dets, NF_REGIME_DEST, legendaCST);
   const resumoFiscal=nfResumoFiscalNFe(itensFiscais, NF_REGIME_DEST);
   if(resumoFiscal.problemas.length){
     add('warn','Cálculo de impostos por item',resumoFiscal.problemas.join(' '));
@@ -5301,17 +5383,46 @@ async function nfExtractPdfText(file){
   return text;
 }
 
+function nfChaveValida(slice){
+  const uf=parseInt(slice.substr(0,2),10);
+  if(!(uf>=11 && uf<=53 && NF_UF_MAP[uf])) return false;
+  const dv=parseInt(slice[43],10);
+  return dv===nfCalculaDVChave(slice.slice(0,43));
+}
+
+// A varredura ingênua (procurar qualquer janela de 44 dígitos no texto inteiro do PDF que
+// passe no dígito verificador) pode encontrar um falso positivo antes da chave verdadeira,
+// porque números de outros campos do DANFE (protocolo, IE, telefone, CEP...) ficam todos
+// concatenados sem separador depois da extração de texto do PDF, e o dígito verificador
+// sozinho só filtra ~1 em 11 janelas. Por isso priorizamos padrões bem mais específicos
+// antes de cair na varredura bruta.
 function nfFindChaveInText(text){
+  // 1) Padrão formatado da própria chave, como impresso no DANFE: 11 grupos de 4 dígitos
+  //    separados por espaço (ex.: "3526 1159 8501 1500 0118 5500 1000 2675 5016 7146 1945").
+  const grupoRe = /(\d{4}[\s.]+){10}\d{4}/g;
+  let m;
+  while((m=grupoRe.exec(text))!==null){
+    const slice=m[0].replace(/[^\d]/g,'');
+    if(slice.length===44 && nfChaveValida(slice)) return slice;
+  }
+  // 2) Janela de texto logo após o rótulo "CHAVE DE ACESSO" (presente em todo DANFE),
+  //    para o caso de a formatação em grupos não ter sobrevivido à extração do PDF.
+  const idxLabel = text.toUpperCase().indexOf('CHAVE DE ACESSO');
+  if(idxLabel>=0){
+    const janela=text.slice(idxLabel, idxLabel+400).replace(/[^\d]/g,'');
+    for(let i=0;i<=janela.length-44;i++){
+      const slice=janela.substr(i,44);
+      if(nfChaveValida(slice)) return slice;
+    }
+  }
+  // 3) Varredura bruta no texto inteiro (pode, raramente, achar um falso positivo em notas
+  //    muito longas — por isso é só o último recurso, não o primeiro).
   const compact=text.replace(/[^\d]/g,'');
   for(let i=0;i<=compact.length-44;i++){
     const slice=compact.substr(i,44);
-    const uf=parseInt(slice.substr(0,2),10);
-    if(uf>=11 && uf<=53 && NF_UF_MAP[uf]){
-      const dv=parseInt(slice[43],10);
-      if(dv===nfCalculaDVChave(slice.slice(0,43))) return slice;
-    }
+    if(nfChaveValida(slice)) return slice;
   }
-  // fallback: pega a primeira sequência de 44 que ao menos comece com UF plausível, mesmo sem DV conferir
+  // 4) fallback final: primeira sequência de 44 que ao menos comece com UF plausível, mesmo sem DV conferir
   for(let i=0;i<=compact.length-44;i++){
     const slice=compact.substr(i,44);
     const uf=parseInt(slice.substr(0,2),10);
@@ -5379,6 +5490,7 @@ function nfRenderReport(result){
       if(it.icmsInfo) partes.push('<div class="nf-tax-line"><span class="tag b">ICMS</span>'+it.icmsInfo.texto+'</div>');
       if(it.ipiInfo) partes.push('<div class="nf-tax-line"><span class="tag a">IPI</span>'+it.ipiInfo.texto+'</div>');
       if(it.pcInfo) partes.push('<div class="nf-tax-line"><span class="tag p">PIS/COFINS</span>'+it.pcInfo.texto+'</div>');
+      if(it.ibscbsInfo) partes.push('<div class="nf-tax-line"><span class="tag g">CBS/IBS</span>'+it.ibscbsInfo.texto+'</div>');
       return `<div class="nf-item-fiscal">
         <div class="nf-item-fiscal-hd"><strong>Item ${it.nItem}</strong> — ${it.xProd||'—'} <span class="v p" style="float:right">R$ ${it.vProd.toFixed(2)}</span></div>
         ${partes.join('')}
