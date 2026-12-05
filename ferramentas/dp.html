@@ -2329,7 +2329,7 @@ select option{background:var(--bg2)}
 <!-- ═══════════════════ AUDITORIA DE NOTA FISCAL (NF-e / NFS-e) ═══════════════ -->
 <div id="p-auditoria-nf" class="panel">
 <div class="panel-title">🔎 Auditoria de Nota Fiscal — NF-e / NFS-e</div>
-<div class="ibox">Envie o <strong>XML</strong> da nota (recomendado, permite a análise completa) ou o <strong>PDF</strong> (análise parcial, limitada ao texto legível do arquivo) para uma verificação automática: dígito verificador da chave de acesso, CNPJ/CPF, CFOP, <strong>impostos por item (ICMS/ICMS-ST/IPI/PIS/COFINS ou ISS/retenções) e o que cada um significa para o regime do destinatário</strong>. <strong>Tudo roda no seu navegador</strong> — nenhum arquivo é enviado a servidor algum — e esta análise não substitui a consulta oficial no portal da SEFAZ ou da Prefeitura quando houver qualquer dúvida.</div>
+<div class="ibox">Envie o <strong>XML</strong> da nota para uma verificação automática: dígito verificador da chave de acesso, CNPJ/CPF, CFOP, <strong>impostos por item (ICMS/ICMS-ST/IPI/PIS/COFINS ou ISS/retenções) e o que cada um significa para o regime do destinatário</strong>. <strong>Tudo roda no seu navegador</strong> — nenhum arquivo é enviado a servidor algum — e esta análise não substitui a consulta oficial no portal da SEFAZ ou da Prefeitura quando houver qualquer dúvida.</div>
 
 <div class="card" style="margin-bottom:1rem">
   <div class="card-title">1. Regime tributário do destinatário (quem recebe a mercadoria / contrata o serviço)</div>
@@ -2349,16 +2349,16 @@ select option{background:var(--bg2)}
   <label class="nf-drop" id="nf-drop" for="nf-file">
     <div class="nf-drop-ic">📤</div>
     <div style="font-size:.85rem;font-weight:600">Clique ou arraste o arquivo aqui</div>
-    <div class="nf-drop-sub">XML da NF-e ou NFS-e, ou PDF da nota<br>Nada é enviado — a análise é 100% local</div>
-    <input type="file" id="nf-file" accept=".xml,text/xml,application/xml,.pdf,application/pdf" onchange="nfHandleFile(this.files[0])">
+    <div class="nf-drop-sub">XML da NF-e ou NFS-e<br>Nada é enviado — a análise é 100% local</div>
+    <input type="file" id="nf-file" accept=".xml,text/xml,application/xml" onchange="nfHandleFile(this.files[0])">
   </label>
   <div id="nf-file-info" style="display:none"></div>
   <div id="nf-status"></div>
-  <div class="wbox" style="margin-top:.9rem">⚠️ PDFs <strong>escaneados/fotografados</strong> (sem texto digital selecionável) não podem ser lidos automaticamente. Nesse caso, peça o XML da nota ao emitente para a análise completa.</div>
+  <div class="wbox" style="margin-top:.9rem">⚠️ Esta ferramenta analisa apenas o <strong>XML</strong> da nota — é o único formato com todos os dados estruturados (itens, impostos, CEST/NCM) necessários para a análise completa. Se só tiver o PDF (DANFE), peça o XML ao emitente ou baixe-o no portal da SEFAZ.</div>
 </div>
 <div>
   <div id="nf-result">
-    <div class="ph card"><div class="icon">🔎</div><p>Envie o XML ou PDF da nota<br>para iniciar a análise</p></div>
+    <div class="ph card"><div class="icon">🔎</div><p>Envie o XML da nota<br>para iniciar a análise</p></div>
   </div>
 </div>
 </div>
@@ -4628,17 +4628,8 @@ function nfHandleFile(file){
     };
     reader.onerror=()=>nfShowError('Não foi possível ler o arquivo.');
     reader.readAsText(file,'utf-8');
-  } else if(name.endsWith('.pdf') || (file.type||'').includes('pdf')){
-    nfSetStatus('Carregando leitor de PDF…');
-    nfLoadPdfJs(async ()=>{
-      try{
-        nfSetStatus('Extraindo texto do PDF…');
-        const text = await nfExtractPdfText(file);
-        nfProcessPDFText(text);
-      }catch(err){ nfShowError('Erro ao ler o PDF: '+err.message); }
-    });
   } else {
-    nfShowError('Formato não suportado. Envie um arquivo .xml ou .pdf.');
+    nfShowError('Formato não suportado. Esta ferramenta analisa apenas o XML da nota (NF-e ou NFS-e) — envie o arquivo .xml.');
   }
 }
 
@@ -4654,7 +4645,7 @@ function nfReset(){
   const inp=document.getElementById('nf-file'); if(inp) inp.value='';
   document.getElementById('nf-file-info').style.display='none';
   document.getElementById('nf-status').innerHTML='';
-  document.getElementById('nf-result').innerHTML='<div class="ph card"><div class="icon">🔎</div><p>Envie o XML ou PDF da nota<br>para iniciar a análise</p></div>';
+  document.getElementById('nf-result').innerHTML='<div class="ph card"><div class="icon">🔎</div><p>Envie o XML da nota<br>para iniciar a análise</p></div>';
 }
 
 function nfSetStatus(msg){ document.getElementById('nf-status').innerHTML = msg?`<div class="ibox" style="margin-top:.9rem">${msg}</div>`:''; }
@@ -4766,8 +4757,16 @@ function nfExtrairGrupoImposto(impostoEl, tagPai){
   if(!impostoEl) return null;
   const pai = impostoEl.getElementsByTagName(tagPai)[0];
   if(!pai) return null;
+  // O grupo <ICMS>/<PIS>/<COFINS> só tem UM filho (a tag de situação: ICMS20, PISAliq...), mas
+  // o grupo <IPI> tem DOIS (<cEnq> antes de <IPITrib>/<IPINT>) — pegar sempre children[0]
+  // quebrava a leitura de pIPI/vIPI nesse caso. Por isso buscamos o filho cujo nome começa com
+  // o próprio tagPai (ICMS20 começa com "ICMS", IPITrib começa com "IPI" — cEnq não bate com
+  // nenhum dos dois), em vez de assumir que é sempre o primeiro filho.
   let filho=null;
-  for(let i=0;i<pai.children.length;i++){ filho=pai.children[i]; break; }
+  for(let i=0;i<pai.children.length;i++){
+    const c=pai.children[i];
+    if(c.tagName.indexOf(tagPai)===0){ filho=c; break; }
+  }
   if(!filho) return null;
   const t=(tag)=>{ const e=filho.getElementsByTagName(tag)[0]; const v=e?(e.textContent||'').trim():''; return v===''?null:v; };
   const n=(tag)=>{ const v=t(tag); return v===null?null:parseFloat(v); };
@@ -4950,7 +4949,7 @@ function nfExplicaICMSEntrada(regime, interestadual, indFinal, ufEmit, ufDest){
   if(indFinal==='1'){
     return {texto: rota+'Como é venda interestadual para <strong>consumidor final</strong> (indFinal=1), aplica-se o <strong>DIFAL de consumidor final</strong> (EC 87/2015, Convênio ICMS 236/2021) em todos os itens. Veja o cálculo (com calculadora: informe a alíquota interna de '+(ufDest||'destino')+' e o valor sai na hora) em cada item, na seção "Impostos por item" abaixo. A responsabilidade pelo recolhimento (emitente ou destinatário) depende de quem é contribuinte do ICMS — confirme no XML/contrato quem já recolheu esse valor antes de cobrar novamente do cliente.'};
   }
-  let texto = rota+'Dependendo do item, até três mecanismos diferentes de ICMS podem incidir na entrada, cada um com sua própria regra: <strong>complementação de alíquota do Simples Nacional</strong> (LC 123/2006 art. 13, §1º, XIII, "g" — quando o destinatário é optante do Simples/MEI e a compra é para revenda/industrialização), <strong>diferencial de alíquota por uso e consumo ou ativo imobilizado</strong> (CF art. 155, §2º, VII/VIII — vale para qualquer regime, identificado pelo CFOP do item, ex: x.556 ou x.551) e <strong>ICMS-ST</strong> (quando o produto tem CEST e a substituição tributária não veio aplicada nesta nota). ';
+  let texto = rota+'Dependendo do item, até quatro mecanismos diferentes de ICMS podem incidir na entrada, cada um com sua própria regra: <strong>complementação de alíquota do Simples Nacional</strong> (LC 123/2006 art. 13, §1º, XIII, "g" — quando o destinatário é optante do Simples/MEI e a compra é para revenda/industrialização), <strong>diferencial de alíquota por uso e consumo ou ativo imobilizado</strong> (CF art. 155, §2º, VII/VIII — vale para qualquer regime, identificado pelo CFOP do item, ex: x.556 ou x.551), <strong>ICMS-ST pelo método MVA</strong> (quando o produto tem CEST e NCM com parâmetros de MVA/redução já conferidos — a calculadora aparece pronta no item) e, para os demais produtos com CEST sem esses parâmetros, um <strong>aviso para verificação manual</strong> de ICMS-ST. ';
   texto += 'Cada item foi classificado individualmente pelo seu próprio CFOP — não assumimos que todos os itens da nota seguem a mesma regra. Veja o mecanismo identificado, o memorial e a calculadora (informe a alíquota interna de '+(ufDest||'destino')+' para este produto) em cada item, na seção "Impostos por item" abaixo. ';
   texto += '<strong>Atenção:</strong> a legislação de cada estado de destino tem suas próprias regras para essa conta — isso não é uma fórmula nacional única. Alguns estados preveem um <strong>redutor na base de cálculo</strong> antes de aplicar a complementação de alíquota do Simples Nacional (é o caso de Tocantins — Lei 1.303/2002, art. 1º-A, com a redação dada pela Lei nº 4.629/2025: 75% de 2022 a 2026, caindo para 50% em 2027 e 25% em 2028; confirme a vigência no SEFAZ-TO antes de usar em um relatório definitivo). Quando o destino for Tocantins, a calculadora de cada item já vem com esse campo pré-preenchido para conferência — para os demais estados, consulte a legislação local e preencha o redutor manualmente se houver.';
   return {texto};
@@ -5069,6 +5068,52 @@ function nfInfoConvenio52(icms, vProd){
   return {efetivo, anexo:alvo.anexo, alvoInterno:alvo.alvoInterno, complementacaoSugerida};
 }
 
+// ICMS-ST (substituição tributária) "na entrada", pelo método MVA — para peças/máquinas com
+// CEST cujo protocolo/convênio de ICMS-ST não veio aplicado nesta nota pelo fornecedor. Quando
+// o item se enquadra, este é o mecanismo que REALMENTE se aplica (não a complementação de
+// alíquota simples) — substitução tributária independe do regime do destinatário.
+// Parâmetros (MVA e % de redução da base do ICMS-ST) validados cruzando DUAS fontes
+// independentes para os itens desta mesma nota (267550, SP→TO, nov/2026): a planilha de uma
+// contabilidade anterior (mesma estrutura, outro cliente) e a planilha corrigida da própria
+// "Inteligência Tributária & Estruturação Empresarial" do escritório — as duas chegaram aos
+// mesmos parâmetros por NCM, o que dá confiança empírica neles. NÃO confirmamos nesta sessão o
+// número exato do protocolo/convênio que fixa esses percentuais (provável combinação de um
+// protocolo de ICMS-ST para autopeças/CEST segmento 01 com a Cláusula 5ª do Convênio ICMS
+// 52/91, que também reduz a base do ICMS próprio do produto — reduções essas que já vêm da
+// própria nota, em pRedBC, e são usadas automaticamente abaixo). Por isso os campos vêm
+// pré-preenchidos para estes 3 NCMs mas continuam editáveis — confirme no protocolo/SEFAZ do
+// estado de destino antes de usar para um NCM ou rota (UF origem/destino) diferente desta.
+const NF_ICMS_ST_PARAMS = {
+  '84339090': {mva:71.78, reducaoST:72, label:'peças/implementos agrícolas'},
+  '84834090': {mva:75.17, reducaoST:56, label:'engrenagens'},
+  '84835010': {mva:99.69, reducaoST:0,  label:'polias'}
+};
+function nfIcmsStDefaults(ncm){ return (ncm && NF_ICMS_ST_PARAMS[ncm]) || null; }
+
+// Replica o método das duas planilhas de referência, passo a passo (para o memorial poder ser
+// conferido linha por linha, igual a uma planilha):
+//  1) base c/ IPI = valor do produto + IPI
+//  2) base c/ MVA = base c/ IPI × (1 + MVA)
+//  3) base ST = base c/ MVA × (1 − redução ST)
+//  4) ST bruto = base ST × alíquota interna do destino
+//  5) ICMS próprio = (valor do produto − redução ICMS próprio) × alíquota ICMS próprio
+//     (a redução e a alíquota do ICMS próprio vêm da própria nota — pRedBC/pICMS — não são
+//     inventadas aqui; por isso o resultado tende a bater com o vICMS que já está na nota)
+//  6) ICMS-ST a recolher = ST bruto − ICMS próprio
+function nfCalculaIcmsSTValores(valor, pIPI, vIPIxml, mvaPct, reducaoSTPct, stAliqPct, icmsPropAliqPct, reducaoICMSPropPct){
+  const ipi = (vIPIxml!=null && !isNaN(vIPIxml)) ? vIPIxml : Math.round(valor*(pIPI||0)/100*100)/100;
+  const vTot = valor + ipi;
+  const calculo = Math.round(vTot*(1+mvaPct/100)*100)/100;
+  const reduzido = calculo*(reducaoSTPct/100);
+  const baseST = calculo - reduzido;
+  const stBruto = baseST*(stAliqPct/100);
+  const reducaoICMSprop = Math.round(valor*(reducaoICMSPropPct/100)*100)/100;
+  const baseIcmsProprio = valor - reducaoICMSprop;
+  const icmsProprio = baseIcmsProprio*(icmsPropAliqPct/100);
+  const valorAPagarST = stBruto - icmsProprio;
+  return {ipi, vTot, calculo, reduzido, baseST, stBruto, reducaoICMSprop, baseIcmsProprio, icmsProprio, valorAPagarST};
+}
+
 // Monta, para UM item, o bloco de "ICMS a pagar na entrada" com calculadora: o contador
 // informa a alíquota interna do estado de destino (dado que varia por produto/estado e não
 // temos como saber com segurança) e a ferramenta calcula o valor e mostra o memorial na hora.
@@ -5078,16 +5123,39 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, u
   if(!interestadual) return '';
   const partes=[];
   const cls = nfClassificaCFOPEntrada(item.cfop);
+  const icmsTop=item.icms;
+  const jaTemST = icmsTop && ((icmsTop.CST && ['10','30','60','70'].includes(icmsTop.CST)) || (icmsTop.CSOSN && ['201','202','203','500'].includes(icmsTop.CSOSN)));
+  const stParams = (item.cest && !jaTemST) ? nfIcmsStDefaults(item.ncm) : null;
   let mecanismo=null, baseLegal=null;
   if(indFinal==='1'){
     mecanismo='DIFAL de consumidor final'; baseLegal='EC 87/2015, Convênio ICMS 236/2021';
   } else if(cls.usoConsumo || cls.ativoImobilizado){
     mecanismo='Diferencial de alíquota — '+(cls.ativoImobilizado?'ativo imobilizado':'uso e consumo')+' (CFOP '+item.cfop+')';
     baseLegal='CF art. 155, §2º, VII/VIII — aplica-se a qualquer regime tributário do destinatário';
+  } else if(stParams){
+    mecanismo='ICMS-ST (substituição tributária) na entrada — '+stParams.label; baseLegal='Protocolo/Convênio ICMS-ST do NCM + Convênio ICMS 52/91 (base do ICMS próprio) — número exato do protocolo não confirmado nesta sessão, ver nota abaixo';
   } else if(regime==='simples'||regime==='mei'){
     mecanismo='Complementação de alíquota do Simples Nacional'; baseLegal='LC 123/2006, art. 13, §1º, XIII, "g"';
   }
-  if(mecanismo){
+  if(stParams && mecanismo && mecanismo.indexOf('ICMS-ST')===0){
+    const icms=item.icms;
+    const idKey=item.nItem+'-'+Math.round(Math.random()*1e6);
+    const aliqPadrao = nfAliquotaInternaPadrao(ufDest);
+    const icmsPropAliqPre = (icms && icms.pICMS!=null) ? icms.pICMS : (aliqPadrao?aliqPadrao.total:0);
+    const reducaoICMSPropPre = (icms && icms.pRedBC!=null) ? icms.pRedBC : 0;
+    partes.push('<div class="nf-tax-line" style="border-color:var(--danger,#d4453a)"><span class="tag r">ICMS-ST</span>'+
+      '<strong>'+mecanismo+'</strong>. '+baseLegal+'.'+
+      '<div style="display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin-top:.4rem;font-size:.8rem">'+
+      '<label>MVA: <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+stParams.mva.toFixed(2)+'" id="nf-st-mva-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')" data-valor="'+item.vProd.toFixed(2)+'" data-pipi="'+((icms&&item.ipi&&item.ipi.pIPI)||0)+'" data-vipi="'+((item.ipi&&item.ipi.vIPI!=null)?item.ipi.vIPI.toFixed(2):'')+'" data-vicms="'+((icms&&icms.vICMS!=null)?icms.vICMS.toFixed(2):'')+'" data-item="'+(item.nItem||'')+'"> %</label>'+
+      '<label>Redução da base do ST: <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+stParams.reducaoST.toFixed(2)+'" id="nf-st-red-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')"> %</label>'+
+      '<label>Alíquota interna ST ('+(ufDest||'destino')+'): <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+(aliqPadrao?aliqPadrao.total.toFixed(2):'')+'" id="nf-st-aliq-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')"> %</label>'+
+      '<label>Alíquota ICMS próprio (já destacada na nota): <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+icmsPropAliqPre.toFixed(2)+'" id="nf-st-icmsprop-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')"> %</label>'+
+      '<label>Redução da base do ICMS próprio (pRedBC da nota): <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+reducaoICMSPropPre.toFixed(2)+'" id="nf-st-redprop-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')"> %</label>'+
+      '</div>'+
+      '<div style="opacity:.75;font-size:.72rem;margin-top:.3rem">MVA e redução do ST pré-preenchidos a partir de duas planilhas de referência para esta mesma nota (contabilidade anterior + Inteligência Tributária & Estruturação Empresarial) — confirme no protocolo/convênio de ICMS-ST vigente para este NCM/CEST antes de usar para outra nota, rota ou produto. A alíquota e a redução do ICMS próprio já vêm da própria nota (pICMS/pRedBC).</div>'+
+      '<div class="nf-memo" id="nf-entrada-'+idKey+'">Calculando…</div>'+
+      '</div>');
+  } else if(mecanismo){
     const icms=item.icms;
     const temPICMS = icms && icms.grupo && !icms.CSOSN && icms.vBC!=null && icms.pICMS!=null;
     if(temPICMS){
@@ -5121,11 +5189,20 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, u
           ? ' <span style="color:var(--success)">✓ confere com a tabela oficial '+ufEmit+'→'+ufDest+' ('+esperada.toFixed(2)+'%)</span>.'
           : ' <span style="color:var(--warning)">⚠ a tabela oficial '+ufEmit+'→'+ufDest+' prevê '+esperada.toFixed(2)+'%, diferente do destacado — confira se é conteúdo de importação &gt;40% (Resolução Senado 13/2012, aliq. 4%) ou erro na nota</span>.';
       }
+      // Base da complementação em Tocantins: confirmamos (cruzando duas planilhas de
+      // referência independentes para a mesma nota) que a base usada ANTES do redutor de 75%
+      // é valor do produto + IPI — não o vBC do ICMS próprio (que já vem com a redução do
+      // Convênio 52/91 aplicada pelo emitente). Para os demais estados mantemos o vBC do ICMS
+      // próprio como base, por não termos essa mesma confirmação — confira caso a caso.
+      const vIPIitem = (item.ipi && item.ipi.vIPI!=null) ? item.ipi.vIPI : 0;
+      const baseComplementacaoIncluiIPI = isComplementacaoSimples && ufDest==='TO';
+      const baseCalc = baseComplementacaoIncluiIPI ? (item.vProd + vIPIitem) : icms.vBC;
+      const notaBaseTO = baseComplementacaoIncluiIPI ? ' <span style="opacity:.75">(valor do produto R$ '+item.vProd.toFixed(2)+' + IPI R$ '+vIPIitem.toFixed(2)+' — base confirmada para Tocantins antes do redutor; não é o vBC do ICMS próprio)</span>' : '';
       partes.push('<div class="nf-tax-line"><span class="tag r">ICMS ENTRADA</span>'+
-        '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Base: R$ '+icms.vBC.toFixed(2)+' · alíquota interestadual destacada: '+icms.pICMS.toFixed(2)+'%.'+confereInterestadual+' '+
+        '<strong>'+mecanismo+'</strong> ('+baseLegal+'). Base: R$ '+baseCalc.toFixed(2)+notaBaseTO+' · alíquota interestadual destacada: '+icms.pICMS.toFixed(2)+'%.'+confereInterestadual+' '+
         'Alíquota interna de '+(ufDest||'destino')+' para este produto: '+
         '<input type="number" step="0.01" min="0" max="33" style="width:64px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" '+
-        'data-base="'+icms.vBC.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" data-mecanismo="'+mecanismo.replace(/"/g,'&quot;')+'" data-item="'+(item.nItem||'')+'" '+
+        'data-base="'+baseCalc.toFixed(2)+'" data-aliqinter="'+icms.pICMS.toFixed(2)+'" data-mecanismo="'+mecanismo.replace(/"/g,'&quot;')+'" data-item="'+(item.nItem||'')+'" '+
         'value="'+(aliqPadrao?aliqPadrao.total.toFixed(2):'')+'" id="nf-aliqinterna-'+idKey+'" oninput="nfCalcEntrada(\''+idKey+'\')"> %'+
         redutorCampo+
         (aliqPadrao ? '<div style="opacity:.75;font-size:.72rem;margin-top:.15rem">'+aliqPadrao.nota+'</div>' : '')+
@@ -5151,13 +5228,10 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, u
     }
   }
   // Sinal de ICMS-ST: produto tem CEST (nacionalmente sujeito a ST em algum convênio/protocolo)
-  // mas esta nota não veio com ICMS-ST aplicado pelo fornecedor.
-  if(item.cest){
-    const icms=item.icms;
-    const jaTemST = icms && ((icms.CST && ['10','30','60','70'].includes(icms.CST)) || (icms.CSOSN && ['201','202','203','500'].includes(icms.CSOSN)));
-    if(!jaTemST){
-      partes.push('<div class="nf-tax-line"><span class="tag r">ICMS-ST?</span>Este item tem CEST preenchido (<strong>'+item.cest+'</strong>, código nacional que indica produto sujeito a substituição tributária em algum convênio/protocolo), mas o ICMS desta nota não veio com situação de ST. Verifique se há protocolo/convênio de ICMS-ST vigente entre o estado do emitente e '+(ufDest||'o estado de destino')+' para este NCM — se houver, pode faltar ICMS-ST a recolher na entrada.</div>');
-    }
+  // mas esta nota não veio com ICMS-ST aplicado pelo fornecedor — e não é um dos NCMs para os
+  // quais já montamos a calculadora de ICMS-ST acima (não duplica o aviso).
+  if(item.cest && !jaTemST && !stParams){
+    partes.push('<div class="nf-tax-line"><span class="tag r">ICMS-ST?</span>Este item tem CEST preenchido (<strong>'+item.cest+'</strong>, código nacional que indica produto sujeito a substituição tributária em algum convênio/protocolo), mas o ICMS desta nota não veio com situação de ST, e não temos ainda parâmetros de MVA/redução conferidos para o NCM '+(item.ncm||'deste item')+'. Verifique se há protocolo/convênio de ICMS-ST vigente entre o estado do emitente e '+(ufDest||'o estado de destino')+' para este NCM — se houver, pode faltar ICMS-ST a recolher na entrada.</div>');
   }
   return partes.join('');
 }
@@ -5175,6 +5249,7 @@ function nfMontaItensFiscais(dets, regime, legendaCST){
     const cBenef=(prod.getElementsByTagName('cBenef')[0]?.textContent||'').trim()||null;
     const cfop=(prod.getElementsByTagName('CFOP')[0]?.textContent||'').trim()||null;
     const cest=(prod.getElementsByTagName('CEST')[0]?.textContent||'').trim()||null;
+    const ncm=(prod.getElementsByTagName('NCM')[0]?.textContent||'').trim()||null;
     const icms=nfExtrairGrupoImposto(impostoEl,'ICMS');
     const ipi=nfExtrairGrupoImposto(impostoEl,'IPI');
     const pis=nfExtrairGrupoImposto(impostoEl,'PIS');
@@ -5185,7 +5260,7 @@ function nfMontaItensFiscais(dets, regime, legendaCST){
     const ipiInfo=nfExplicaIPI(ipi, regime);
     const pcInfo=nfExplicaPISCOFINS(pis, cofins, regime);
     const ibscbsInfo=nfExplicaIBSCBS(ibscbs, regime);
-    itens.push({nItem, xProd, vProd, cBenef, cfop, cest, legendaTxt, icms, ipi, pis, cofins, ibscbs, icmsInfo, ipiInfo, pcInfo, ibscbsInfo});
+    itens.push({nItem, xProd, vProd, cBenef, cfop, cest, ncm, legendaTxt, icms, ipi, pis, cofins, ibscbs, icmsInfo, ipiInfo, pcInfo, ibscbsInfo});
   });
   return itens;
 }
@@ -5588,103 +5663,8 @@ function nfAnalisarNFSe(doc){
   };
 }
 
-// ─── PDF: leitura best-effort via pdf.js (apenas texto selecionável) ───
-function nfLoadPdfJs(cb){
-  if(window.pdfjsLib){ cb(); return; }
-  const s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-  s.onload=()=>{
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    cb();
-  };
-  s.onerror=()=>nfShowError('Não foi possível carregar o leitor de PDF (verifique sua conexão com a internet) — tente enviar o XML da nota.');
-  document.head.appendChild(s);
-}
-
-async function nfExtractPdfText(file){
-  const buf=await file.arrayBuffer();
-  const pdf=await window.pdfjsLib.getDocument({data:buf}).promise;
-  let text='';
-  for(let i=1;i<=pdf.numPages;i++){
-    const page=await pdf.getPage(i);
-    const content=await page.getTextContent();
-    text += content.items.map(it=>it.str).join(' ') + '\n';
-  }
-  return text;
-}
-
-function nfChaveValida(slice){
-  const uf=parseInt(slice.substr(0,2),10);
-  if(!(uf>=11 && uf<=53 && NF_UF_MAP[uf])) return false;
-  const dv=parseInt(slice[43],10);
-  return dv===nfCalculaDVChave(slice.slice(0,43));
-}
-
-// A varredura ingênua (procurar qualquer janela de 44 dígitos no texto inteiro do PDF que
-// passe no dígito verificador) pode encontrar um falso positivo antes da chave verdadeira,
-// porque números de outros campos do DANFE (protocolo, IE, telefone, CEP...) ficam todos
-// concatenados sem separador depois da extração de texto do PDF, e o dígito verificador
-// sozinho só filtra ~1 em 11 janelas. Por isso priorizamos padrões bem mais específicos
-// antes de cair na varredura bruta.
-function nfFindChaveInText(text){
-  // 1) Padrão formatado da própria chave, como impresso no DANFE: 11 grupos de 4 dígitos
-  //    separados por espaço (ex.: "3526 1159 8501 1500 0118 5500 1000 2675 5016 7146 1945").
-  const grupoRe = /(\d{4}[\s.]+){10}\d{4}/g;
-  let m;
-  while((m=grupoRe.exec(text))!==null){
-    const slice=m[0].replace(/[^\d]/g,'');
-    if(slice.length===44 && nfChaveValida(slice)) return slice;
-  }
-  // 2) Janela de texto logo após o rótulo "CHAVE DE ACESSO" (presente em todo DANFE),
-  //    para o caso de a formatação em grupos não ter sobrevivido à extração do PDF.
-  const idxLabel = text.toUpperCase().indexOf('CHAVE DE ACESSO');
-  if(idxLabel>=0){
-    const janela=text.slice(idxLabel, idxLabel+400).replace(/[^\d]/g,'');
-    for(let i=0;i<=janela.length-44;i++){
-      const slice=janela.substr(i,44);
-      if(nfChaveValida(slice)) return slice;
-    }
-  }
-  // 3) Varredura bruta no texto inteiro (pode, raramente, achar um falso positivo em notas
-  //    muito longas — por isso é só o último recurso, não o primeiro).
-  const compact=text.replace(/[^\d]/g,'');
-  for(let i=0;i<=compact.length-44;i++){
-    const slice=compact.substr(i,44);
-    if(nfChaveValida(slice)) return slice;
-  }
-  // 4) fallback final: primeira sequência de 44 que ao menos comece com UF plausível, mesmo sem DV conferir
-  for(let i=0;i<=compact.length-44;i++){
-    const slice=compact.substr(i,44);
-    const uf=parseInt(slice.substr(0,2),10);
-    if(uf>=11 && uf<=53 && NF_UF_MAP[uf]) return slice;
-  }
-  return null;
-}
-
-function nfProcessPDFText(text){
-  nfSetStatus('');
-  const chave=nfFindChaveInText(text);
-  if(!chave){
-    nfShowError('Não foi possível localizar uma chave de acesso de NF-e neste PDF. Se for uma NFS-e, ou se o arquivo for uma imagem escaneada (sem texto digital), a leitura automática não é possível por aqui — envie o XML da nota para a análise completa.');
-    return;
-  }
-  const checks=[];
-  const add=(status,title,detail)=>checks.push({status,title,detail});
-
-  const dv=parseInt(chave[43],10), dvCalc=nfCalculaDVChave(chave.slice(0,43));
-  add(dv===dvCalc?'ok':'err','Dígito verificador da chave de acesso', 'Chave '+nfFormatChave(chave)+' — '+(dv===dvCalc?'dígito verificador válido.':'dígito informado ('+dv+') não corresponde ao calculado ('+dvCalc+'). A chave pode estar incorreta.'));
-
-  const cUF=chave.slice(0,2), aamm=chave.slice(2,6), cnpjChave=chave.slice(6,20), mod=chave.slice(20,22), serieChave=chave.slice(22,25), nNFChave=chave.slice(25,34), cNFChave=chave.slice(35,43);
-  add('ok','UF emissora (pela chave)', NF_UF_MAP[parseInt(cUF,10)]||('código '+cUF));
-  add(nfValidaCNPJ(cnpjChave)?'ok':'err','CNPJ do emitente (pela chave)', nfFormatCNPJ(cnpjChave)+(nfValidaCNPJ(cnpjChave)?' — dígitos verificadores válidos.':' — dígitos verificadores INVÁLIDOS.'));
-  const mesAno = '20'+aamm.slice(0,2)+'/'+aamm.slice(2,4);
-  add('ok','Mês/ano de emissão (pela chave)', aamm.slice(2,4)+'/20'+aamm.slice(0,2));
-  add('ok','Modelo / Série / Número (pela chave)', 'Modelo '+mod+' · Série '+parseInt(serieChave,10)+' · Número '+parseInt(nNFChave,10));
-
-  add('warn','Análise parcial (origem: PDF)','Estes dados foram extraídos apenas do texto do PDF e da própria chave de acesso. Para verificar valores, itens, impostos e o status oficial de autorização, envie o arquivo XML da nota.');
-
-  nfRenderReport({tipo:'NF-e (via PDF — parcial)', checks, meta:{chave:nfFormatChave(chave)}});
-}
+// (Leitura de PDF removida — a ferramenta agora analisa apenas o XML da nota, único formato
+// com todos os dados estruturados necessários para a análise completa item a item.)
 
 // ─── Renderização do relatório (comum a NF-e e NFS-e) ───
 // Calculadora ao vivo do ICMS a pagar na entrada: o contador digita a alíquota interna do
@@ -5733,6 +5713,55 @@ function nfCalcEntrada(idKey){
   nfAtualizaResumoEntrada();
 }
 
+// Calculadora ao vivo do ICMS-ST (método MVA) — espelha nfCalcEntrada, mas para o grupo de
+// 5 campos do bloco de ICMS-ST (MVA, redução ST, alíquota interna ST, alíquota e redução do
+// ICMS próprio). Mostra o memorial passo a passo (igual à planilha de referência) e confere o
+// "ICMS próprio" calculado contra o vICMS que já está na nota, como checagem de consistência.
+function nfCalcEntradaST(idKey){
+  const mvaEl=document.getElementById('nf-st-mva-'+idKey);
+  const redEl=document.getElementById('nf-st-red-'+idKey);
+  const aliqEl=document.getElementById('nf-st-aliq-'+idKey);
+  const icmsPropEl=document.getElementById('nf-st-icmsprop-'+idKey);
+  const redPropEl=document.getElementById('nf-st-redprop-'+idKey);
+  const out=document.getElementById('nf-entrada-'+idKey);
+  if(!mvaEl || !out) return;
+  const valor=parseFloat(mvaEl.dataset.valor)||0;
+  const pIPI=parseFloat(mvaEl.dataset.pipi)||0;
+  const vIPIxmlRaw=mvaEl.dataset.vipi;
+  const vIPIxml = vIPIxmlRaw!=='' ? parseFloat(vIPIxmlRaw) : null;
+  const mva=parseFloat(mvaEl.value);
+  const red=parseFloat(redEl ? redEl.value : '0')||0;
+  const aliqST=parseFloat(aliqEl ? aliqEl.value : '');
+  const icmsPropAliq=parseFloat(icmsPropEl ? icmsPropEl.value : '');
+  const redProp=parseFloat(redPropEl ? redPropEl.value : '0')||0;
+  const itemLabel=mvaEl.dataset.item||'';
+  if(isNaN(mva) || isNaN(aliqST) || isNaN(icmsPropAliq)){
+    out.innerHTML='Preencha MVA, alíquota interna ST e alíquota do ICMS próprio para calcular.';
+    delete NF_ENTRADA_VALORES[idKey];
+    nfAtualizaResumoEntrada();
+    return;
+  }
+  const r=nfCalculaIcmsSTValores(valor, pIPI, vIPIxml, mva, red, aliqST, icmsPropAliq, redProp);
+  const vICMSxmlRaw=mvaEl.dataset.vicms;
+  const vICMSxmlNota = vICMSxmlRaw!=='' ? parseFloat(vICMSxmlRaw) : null;
+  let confereProprio='';
+  if(vICMSxmlNota!=null){
+    const bate=Math.abs(vICMSxmlNota-r.icmsProprio)<=Math.max(0.02, vICMSxmlNota*0.01);
+    confereProprio = bate
+      ? ' <span style="color:var(--success)">✓ confere com o ICMS próprio já destacado na nota (R$ '+vICMSxmlNota.toFixed(2)+')</span>.'
+      : ' <span style="color:var(--warning)">⚠ a nota traz R$ '+vICMSxmlNota.toFixed(2)+' de ICMS próprio — diferente do calculado aqui; confira a alíquota/redução informadas acima</span>.';
+  }
+  out.innerHTML =
+    'Memorial: valor do produto R$ '+valor.toFixed(2)+' + IPI R$ '+r.ipi.toFixed(2)+' = R$ '+r.vTot.toFixed(2)+'. '+
+    'Base c/ MVA = R$ '+r.vTot.toFixed(2)+' × (1 + '+mva.toFixed(2)+'%) = R$ '+r.calculo.toFixed(2)+'. '+
+    'Base do ST (após redução de '+red.toFixed(2)+'%) = R$ '+r.calculo.toFixed(2)+' × '+(100-red).toFixed(2)+'% = R$ '+r.baseST.toFixed(2)+'. '+
+    'ST bruto = R$ '+r.baseST.toFixed(2)+' × '+aliqST.toFixed(2)+'% = R$ '+r.stBruto.toFixed(2)+'. '+
+    'ICMS próprio = (R$ '+valor.toFixed(2)+' − R$ '+r.reducaoICMSprop.toFixed(2)+') × '+icmsPropAliq.toFixed(2)+'% = R$ '+r.icmsProprio.toFixed(2)+'.'+confereProprio+' '+
+    '<strong>ICMS-ST a recolher = R$ '+r.stBruto.toFixed(2)+' − R$ '+r.icmsProprio.toFixed(2)+' = R$ '+r.valorAPagarST.toFixed(2)+'</strong>.';
+  NF_ENTRADA_VALORES[idKey] = {valor:r.valorAPagarST, mecanismo:'ICMS-ST (substituição tributária) na entrada', item:itemLabel};
+  nfAtualizaResumoEntrada();
+}
+
 // Soma todos os valores de ICMS entrada já calculados (um por item/mecanismo) e mostra o total
 // geral + o total por mecanismo — já no formato para preencher um DARE/GNRE avulso por código
 // de receita (cada mecanismo costuma ter um código próprio no estado de destino, que não
@@ -5756,7 +5785,7 @@ function nfAtualizaResumoEntrada(){
   ).join('');
   el.innerHTML = '<div class="hole">'+linhas+'</div>'+
     '<div class="hole-row" style="margin-top:.4rem;border-top:1px solid var(--border);padding-top:.4rem"><span class="d"><strong>Total geral a recolher na entrada</strong></span><span class="rv"></span><span class="v p"><strong>R$ '+total.toFixed(2)+'</strong></span></div>'+
-    '<div style="opacity:.75;font-size:.72rem;margin-top:.4rem">Some isso ao que mais faltar (ex.: ICMS-ST sinalizado nos itens, se houver, que não entra nesta soma por depender de MVA/pauta que esta ferramenta não calcula). Para emitir o DARE/GNRE avulso, use o código de receita correspondente a cada mecanismo no portal da SEFAZ do estado de destino — não inventamos códigos aqui.</div>';
+    '<div style="opacity:.75;font-size:.72rem;margin-top:.4rem">Inclui o ICMS-ST calculado nos itens com parâmetros de MVA/redução conferidos (veja a nota em cada item) — para NCMs sem esses parâmetros, confira manualmente o aviso "ICMS-ST?" sinalizado no item. Para emitir o DARE/GNRE avulso, use o código de receita correspondente a cada mecanismo no portal da SEFAZ do estado de destino — não inventamos códigos aqui.</div>';
 }
 
 function nfRenderReport(result){
@@ -5862,6 +5891,9 @@ function nfRenderReport(result){
   // do DARE/GNRE já nascer populado, sem o contador precisar clicar em nada.
   document.querySelectorAll('input[id^="nf-aliqinterna-"]').forEach(el=>{
     if(el.value!=='') nfCalcEntrada(el.id.replace('nf-aliqinterna-',''));
+  });
+  document.querySelectorAll('input[id^="nf-st-mva-"]').forEach(el=>{
+    if(el.value!=='') nfCalcEntradaST(el.id.replace('nf-st-mva-',''));
   });
   nfAtualizaResumoEntrada();
 }
