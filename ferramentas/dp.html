@@ -5083,10 +5083,28 @@ function nfInfoConvenio52(icms, vProd){
 // própria nota, em pRedBC, e são usadas automaticamente abaixo). Por isso os campos vêm
 // pré-preenchidos para estes 3 NCMs mas continuam editáveis — confirme no protocolo/SEFAZ do
 // estado de destino antes de usar para um NCM ou rota (UF origem/destino) diferente desta.
+//
+// Conferido na fonte oficial (RICMS-TO, Anexo XXI, Art. 42 do RICMS, texto consolidado até
+// pelo menos ago/2022 — normasbrasil.com.br/norma/decreto-2912-2006-to_170534.html):
+//   • NCM 8433.90.90 → item 11.49, CEST 01.045.01 (bate com o CEST 0104501 desta nota).
+//   • NCM 8483 (heading inteiro — engrenagens, polias, redutores, embreagens) → item 11.54,
+//     CEST 01.050.00 (bate com o CEST 0105000 desta nota).
+// A tabela oficial traz, para TODO o item 11 (11.1 a 11.139, incluindo as duas linhas acima),
+// só dois blocos de MVA: 36,56% (venda de fabricante por contrato de fidelidade) e 71,78%
+// ("nos demais casos") — sem nenhuma linha ou percentual separado para engrenagens/polias.
+// Ou seja: pela letra da lei, os 3 NCMs abaixo deveriam usar o MESMO MVA de 71,78%.
+// O 75,17%/99,69% usados para engrenagem/polia são os valores que batem com as duas planilhas
+// de referência desta nota (contabilidade anterior + Inteligência Tributária & Estruturação
+// Empresarial) — ou seja, confirmados EMPIRICAMENTE para este fornecedor/cliente específico,
+// mas SEM base encontrada na tabela geral do Anexo XXI. Pode haver TARE (Termo de Acordo de
+// Regime Especial) específico desse fornecedor, ou um benefício adicional (ex.: Convênio ICMS
+// 52/91) que as duas contabilidades já conhecem e aplicam — não mudamos para 71,78% "uniforme"
+// sem confirmar isso, porque arriscaria desfazer um benefício real. Os campos continuam
+// editáveis linha a linha para qualquer um dos três poder ser corrigido manualmente.
 const NF_ICMS_ST_PARAMS = {
-  '84339090': {mva:71.78, reducaoST:72, label:'peças/implementos agrícolas'},
-  '84834090': {mva:75.17, reducaoST:56, label:'engrenagens'},
-  '84835010': {mva:99.69, reducaoST:0,  label:'polias'}
+  '84339090': {mva:71.78, reducaoST:72, label:'peças/implementos agrícolas', refOficial:'Anexo XXI item 11.49, CEST 01.045.01 — MVA 71,78% confere com a tabela oficial'},
+  '84834090': {mva:75.17, reducaoST:56, label:'engrenagens', refOficial:'Anexo XXI item 11.54, CEST 01.050.00 — tabela oficial traz 71,78% para este CEST, não 75,17%'},
+  '84835010': {mva:99.69, reducaoST:0,  label:'polias', refOficial:'Anexo XXI item 11.54, CEST 01.050.00 — tabela oficial traz 71,78% para este CEST, não 99,69%'}
 };
 function nfIcmsStDefaults(ncm){ return (ncm && NF_ICMS_ST_PARAMS[ncm]) || null; }
 
@@ -5133,7 +5151,7 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, u
     mecanismo='Diferencial de alíquota — '+(cls.ativoImobilizado?'ativo imobilizado':'uso e consumo')+' (CFOP '+item.cfop+')';
     baseLegal='CF art. 155, §2º, VII/VIII — aplica-se a qualquer regime tributário do destinatário';
   } else if(stParams){
-    mecanismo='ICMS-ST (substituição tributária) na entrada — '+stParams.label; baseLegal='Protocolo/Convênio ICMS-ST do NCM + Convênio ICMS 52/91 (base do ICMS próprio) — número exato do protocolo não confirmado nesta sessão, ver nota abaixo';
+    mecanismo='ICMS-ST (substituição tributária) na entrada — '+stParams.label; baseLegal='RICMS-TO, Anexo XXI (Art. 42 do RICMS), Protocolo ICMS 97/2010 + Convênio ICMS 52/91 (base do ICMS próprio)';
   } else if(regime==='simples'||regime==='mei'){
     mecanismo='Complementação de alíquota do Simples Nacional'; baseLegal='LC 123/2006, art. 13, §1º, XIII, "g"';
   }
@@ -5152,7 +5170,8 @@ function nfBlocoICMSEntradaItem(item, regime, indFinal, interestadual, ufDest, u
       '<label>Alíquota ICMS próprio (já destacada na nota): <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+icmsPropAliqPre.toFixed(2)+'" id="nf-st-icmsprop-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')"> %</label>'+
       '<label>Redução da base do ICMS próprio (pRedBC da nota): <input type="number" step="0.01" style="width:60px;background:var(--bg2,#0b1220);color:var(--text,#eee);border:1px solid var(--border);border-radius:6px;padding:2px 6px" value="'+reducaoICMSPropPre.toFixed(2)+'" id="nf-st-redprop-'+idKey+'" oninput="nfCalcEntradaST(\''+idKey+'\')"> %</label>'+
       '</div>'+
-      '<div style="opacity:.75;font-size:.72rem;margin-top:.3rem">MVA e redução do ST pré-preenchidos a partir de duas planilhas de referência para esta mesma nota (contabilidade anterior + Inteligência Tributária & Estruturação Empresarial) — confirme no protocolo/convênio de ICMS-ST vigente para este NCM/CEST antes de usar para outra nota, rota ou produto. A alíquota e a redução do ICMS próprio já vêm da própria nota (pICMS/pRedBC).</div>'+
+      '<div style="opacity:.75;font-size:.72rem;margin-top:.3rem">MVA e redução do ST pré-preenchidos a partir de duas planilhas de referência para esta mesma nota (contabilidade anterior + Inteligência Tributária & Estruturação Empresarial) — confirme no protocolo/convênio de ICMS-ST vigente para este NCM/CEST antes de usar para outra nota, rota ou produto. A alíquota e a redução do ICMS próprio já vêm da própria nota (pICMS/pRedBC). '+(stParams.refOficial||'')+'</div>'+
+      (stParams.refOficial && stParams.refOficial.indexOf('não')>-1 ? '<div class="nf-tax-line" style="border-color:var(--warning,#e0a526);margin-top:.4rem"><span class="tag" style="background:var(--warning,#e0a526)">⚠ DIVERGE DO OFICIAL</span>A tabela do Anexo XXI do RICMS-TO (item 11.54, CEST 01.050.00) traz MVA de <strong>71,78%</strong> para todo o NCM 8483 (engrenagens, polias, redutores, embreagens juntos), sem linha separada para esta peça. O MVA de <strong>'+stParams.mva.toFixed(2)+'%</strong> usado aqui é o que bate com as duas planilhas de referência deste cliente/fornecedor — pode haver um TARE (Termo de Acordo de Regime Especial) específico ou outro benefício que elas já conhecem, mas isso não está confirmado nesta sessão. Antes de usar este valor para outro fornecedor ou cliente, confirme a origem desse percentual.</div>' : '')+
       '<div class="nf-memo" id="nf-entrada-'+idKey+'">Calculando…</div>'+
       '</div>');
   } else if(mecanismo){
