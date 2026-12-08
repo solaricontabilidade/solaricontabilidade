@@ -1181,7 +1181,7 @@ select option{background:var(--bg2)}
   </div>
   <div class="fg"><label>Adicional noturno (horas noturnas)</label><input id="si-not" type="number" min="0" step="0.5" value="0"></div>
   <div class="fg"><label>Dependentes (IRRF)</label><input id="si-dep" type="number" min="0" value="0"></div>
-  <div class="ibox" style="font-size:.7rem">⚠️ O DSR abaixo é calculado como 1/6 do valor apurado (proporção tradicional de 6 dias úteis + 1 de repouso). A EC 141/2026 (fim da escala 6x1) instituiu 2 dias de repouso semanal como regra geral, mas até o momento não há regulamentação específica para o contrato intermitente — acompanhe atualizações antes de aplicar a clientes com esse regime.</div>
+  <div class="ibox" style="font-size:.7rem">⚠️ O DSR abaixo é calculado como 1/6 do valor apurado (proporção tradicional de 6 dias úteis + 1 de repouso). A EC 141/2026 (fim da escala 6x1) instituiu 2 dias de repouso semanal como regra geral a partir de 16/12/2026; o Decreto nº 13.173/2026 (DOU Edição Extra, 19/11/2026) já regulamentou o 12x36 e o doméstico, mas não tratou do contrato intermitente — acompanhe atualizações antes de aplicar a clientes com esse regime.</div>
   <button class="btn" onclick="calcIntermitente()">Calcular</button>
 </div>
 <div id="si-result">
@@ -1353,7 +1353,7 @@ select option{background:var(--bg2)}
 <div class="card">
   <div class="card-title">Dados do MEI</div>
   <div class="ibox">Cálculo da renda tributável do MEI para verificar obrigatoriedade da DIRPF 2026. Limite: R$ 35.584,00 de rendimentos tributáveis anuais.</div>
-  <div class="sbox" style="margin-bottom:.6rem">✅ <strong>LC 238/2026:</strong> o teto de faturamento do MEI continua R$ 81.000,00 em 2026. Sobe para R$ 110.000,00 em 2027 e R$ 140.000,00 em 2028, e a lei perdoa dívidas tributárias federais do MEI constituídas até 13/10/2026 (condição: DAS em dia pelos 6 meses seguintes). Veja a tabela completa em "Tabelas Vigentes 2026".</div>
+  <div class="sbox" style="margin-bottom:.6rem">✅ <strong>LC 238/2026:</strong> o teto de faturamento do MEI continua R$ 81.000,00 em 2026. Sobe para R$ 110.000,00 em 2027 e R$ 140.000,00 em 2028, e a lei perdoa dívidas tributárias federais do MEI com vencimento até 13/10/2026 (condição: DAS em dia nas competências de jan a jun/2027, conforme Portaria Conjunta RFB/PGFN nº 740/2026). Veja a tabela completa em "Tabelas Vigentes 2026".</div>
   <div class="fg"><label>Atividade principal do MEI</label>
     <select id="mei-ativ">
       <option value="comercio">Comércio / Indústria / Transporte de carga (presunção 8%)</option>
@@ -1611,7 +1611,7 @@ select option{background:var(--bg2)}
       <tr><td>A partir de 16/12/2027</td><td class="aq">40h/semana (200h/mês)</td><td class="aq">2 dias*</td></tr>
     </tbody>
   </table></div>
-  <div class="ibox" style="margin-top:.5rem;font-size:.7rem">* Um dos 2 dias de repouso deve ser, preferencialmente, aos domingos. Sem redução salarial (nominal ou proporcional) em nenhuma fase. EC 141/2026 (ex-PEC 221/2019), promulgada em 16/10/2026 — DOU Edição Extra. Casos especiais (12x36, intermitente, doméstico, categorias com jornada diferenciada) ainda dependem de regulamentação específica — consulte a convenção coletiva da categoria do seu cliente.</div>
+  <div class="ibox" style="margin-top:.5rem;font-size:.7rem">* Um dos 2 dias de repouso deve ser, preferencialmente, aos domingos (Portaria MTE nº 2.041/2026, art. 4º). Sem redução salarial (nominal ou proporcional) em nenhuma fase. EC 141/2026 (ex-PEC 221/2019), promulgada em 16/10/2026 — DOU Edição Extra; regulamentada pelo Decreto nº 13.173/2026 (DOU Edição Extra, 19/11/2026), que já trata do 12x36 (compensação/hora extra quando a média mensal superar o limite) e do doméstico (LC 150/2015, art. 10). O contrato intermitente e outras categorias com jornada diferenciada ainda dependem de regulamentação específica — consulte a convenção coletiva da categoria do seu cliente.</div>
 </div>
 </div>
 </div>
@@ -1893,8 +1893,8 @@ select option{background:var(--bg2)}
     </table></div>
     <div class="ibox" style="margin-top:.7rem">👥 <strong>Empregados:</strong> a partir de 2027 o MEI pode ter até <strong>2 empregados</strong> (hoje, apenas 1), cada um recebendo ao menos 1 salário mínimo ou o piso da categoria — Resolução CGSN nº 198/2026, que alterou a Resolução CGSN nº 140/2018.</div>
     <div class="wbox" style="margin-top:.7rem">⚠️ <strong>Quem ultrapassou R$ 81.000,00 em 2026:</strong> a CGSN 198/2026 criou uma regra de transição (art. 144-G da Res. CGSN 140/2018) para reenquadramento em 2027, com faixas de tolerância conforme o quanto o faturamento excedeu o limite antigo. As fontes disponíveis ainda divergem nos percentuais exatos de cada faixa — confirme o enquadramento específico do cliente no Portal do Simples Nacional antes de orientá-lo, especialmente quem excedeu o limite por uma margem pequena.</div>
-    <div class="wbox" style="margin-top:.7rem">⚠️ <strong>Remissão de dívidas:</strong> a LC 238/2026 perdoa débitos tributários federais do MEI (contribuições, multas e juros) constituídos até 13/10/2026, inclusive os já em Dívida Ativa ou parcelados. Condição: manter as guias DAS em dia pelos 6 meses seguintes à vigência da lei (a partir de 01/01/2027); quem tiver ação judicial sobre a dívida precisa desistir dela. A remissão <strong>não gera direito a restituição</strong> de valores já pagos.</div>
-    <p style="font-size:.73rem;color:var(--muted);margin-top:.5rem">Base legal: LC nº 238/2026 (DOU 22/10/2026), que altera a LC 123/2006 art. 18-A · Resolução CGSN nº 198/2026 (DOU 25/11/2026), que regulamenta os valores e altera a Res. CGSN nº 140/2018.</p>
+    <div class="wbox" style="margin-top:.7rem">⚠️ <strong>Remissão de dívidas:</strong> a LC 238/2026 perdoa débitos tributários federais do MEI (contribuições, multas e juros) com vencimento até 13/10/2026, inclusive os já em Dívida Ativa ou parcelados. Condição: manter as guias DAS em dia nas competências de janeiro a junho de 2027 (vencimentos entre fevereiro e julho/2027), conforme a Portaria Conjunta RFB/PGFN nº 740/2026; quem tiver ação judicial sobre a dívida precisa desistir dela. A remissão <strong>não gera direito a restituição</strong> de valores já pagos.</div>
+    <p style="font-size:.73rem;color:var(--muted);margin-top:.5rem">Base legal: LC nº 238/2026 (DOU 22/10/2026), que altera a LC 123/2006 art. 18-A · Portaria Conjunta RFB/PGFN nº 740/2026 (22/10/2026), que regulamenta a remissão · Resolução CGSN nº 198/2026 (DOU 25/11/2026), que regulamenta os valores e altera a Res. CGSN nº 140/2018.</p>
   </div>
 
   <!-- PRAZOS URGENTES — RESOLUÇÃO CGSN 194/2026 -->
@@ -6304,13 +6304,15 @@ function getFaseReforma(ano){ return FASES_REFORMA.find(f=>f.ano===+ano) || FASE
 // Implantação progressiva a partir da data de promulgação:
 //   a) 2 meses após 16/10/2026 (16/12/2026): jornada máx. não excede 42h/semana.
 //   b) 1 ano após o fim do prazo "a" (16/12/2027): jornada máx. não excede 40h/semana.
+// Regulamentada pelo Decreto nº 13.173/2026 (DOU Edição Extra, 19/11/2026) e pela
+// Portaria MTE nº 2.041/2026 — confirmam as datas acima ("não alterou os prazos"
+// da EC) e já tratam do 12x36 (compensação/hora extra quando a média mensal
+// superar o limite, nos termos da CCT/ACT) e do doméstico (LC150/2015, art. 10).
+// O contrato intermitente segue sem regulamentação específica.
 // O divisor de 210h (fase de transição) é uma extrapolação proporcional — mesma
 // lógica já usada pelo sistema para 220h/44h, 200h/40h, 180h/36h e 160h/32h — e
 // ainda não tem fonte oficial expressa; o de 200h/40h já é pacífico (Súmula 431
-// do TST). Casos especiais (12x36, intermitente, doméstico — LC150/2015, setores
-// com jornada diferenciada) não são tratados explicitamente pela EC e dependem de
-// lei complementar/ordinária ou de CCT/ACT — trate com cautela e confirme com a
-// convenção coletiva da categoria do cliente.
+// do TST). Confirme com a convenção coletiva da categoria do cliente.
 const EC141_F2=new Date(2026,11,16,0,0,0);  // 16/12/2026 — início da fase de 42h
 const EC141_F3=new Date(2027,11,16,0,0,0);  // 16/12/2027 — início da fase de 40h (plena)
 function faseEC141(d){
@@ -6452,11 +6454,15 @@ function buscarCNAESimples(){
   if(!el) return;
   const hoje=new Date();
   const fimOpcao=new Date(2026,9,30,23,59,59); // 30/out/2026 (prorrogado pela Res. CGSN 194/2026)
+  const fimCancelamento=new Date(2026,11,20,23,59,59); // 20/dez/2026 — fim do cancelamento irretratável
   if(hoje<=fimOpcao){
     const dias=Math.ceil((fimOpcao-hoje)/86400000);
     el.innerHTML=`<div class="wbox">⏰ <strong>Prazo em curso (prorrogado):</strong> a opção pelo regime regular/híbrido de apuração do IBS/CBS, para vigência de janeiro a junho de 2027, pode ser feita até <strong>30/10/2026</strong> — faltam <strong>${dias} dia${dias!==1?'s':''}</strong>. Cancelamento irretratável possível de 03/11 a 20/12/2026. Base: Resolução CGSN nº 194/2026 (DOU 28/09/2026), que prorrogou o prazo original da Resolução CGSN nº 190/2026 (que terminava em 30/09/2026).</div>`;
+  } else if(hoje<=fimCancelamento){
+    const dias=Math.ceil((fimCancelamento-hoje)/86400000);
+    el.innerHTML=`<div class="wbox">⏰ <strong>Janela de cancelamento irretratável em curso:</strong> a opção pelo regime regular/híbrido do IBS/CBS (vigência jan-jun/2027) encerrou em 30/10/2026, mas quem optou ainda pode cancelar de forma irretratável até <strong>20/12/2026</strong> — faltam <strong>${dias} dia${dias!==1?'s':''}</strong>. Base: Resolução CGSN nº 194/2026 (DOU 28/09/2026).</div>`;
   } else {
-    el.innerHTML=`<div class="ibox">ℹ️ A janela de opção pelo regime regular/híbrido do IBS/CBS para o 1º semestre de 2027 (até 30/10/2026, conforme Resolução CGSN nº 194/2026) já se encerrou. Cancelamento irretratável: 03/11 a 20/12/2026. Consulte a Receita Federal / CGSN sobre novos prazos para períodos seguintes.</div>`;
+    el.innerHTML=`<div class="ibox">ℹ️ A janela de opção pelo regime regular/híbrido do IBS/CBS para o 1º semestre de 2027 (até 30/10/2026, conforme Resolução CGSN nº 194/2026) e o prazo de cancelamento irretratável (até 20/12/2026) já se encerraram. Consulte a Receita Federal / CGSN sobre novos prazos para períodos seguintes.</div>`;
   }
 })();
 
@@ -6467,6 +6473,7 @@ function buscarCNAESimples(){
   const hoje=new Date();
   const fimSimples=new Date(2026,9,15,23,59,59);   // 15/out/2026
   const fimRegimeReg=new Date(2026,9,30,23,59,59); // 30/out/2026
+  const fimCancelamento=new Date(2026,11,20,23,59,59); // 20/dez/2026
   const partes=[];
   let urgente=false;
   if(hoje<=fimSimples){
@@ -6484,8 +6491,12 @@ function buscarCNAESimples(){
   if(hoje<=fimRegimeReg){
     const dias=Math.ceil((fimRegimeReg-hoje)/86400000);
     partes.push(`<strong>Opção pelo regime regular/híbrido do IBS/CBS:</strong> até 30/10/2026 — faltam <strong>${dias} dia${dias!==1?'s':''}</strong>.`);
+  } else if(hoje<=fimCancelamento){
+    const dias=Math.ceil((fimCancelamento-hoje)/86400000);
+    partes.push(`<strong>Cancelamento irretratável (opção pelo regime regular do IBS/CBS):</strong> janela em curso, até 20/12/2026 — faltam <strong>${dias} dia${dias!==1?'s':''}</strong>.`);
+    if(dias<=7) urgente=true;
   } else {
-    partes.push(`<strong>Opção pelo regime regular/híbrido do IBS/CBS:</strong> prazo (até 30/10/2026) encerrado.`);
+    partes.push(`<strong>Opção pelo regime regular/híbrido do IBS/CBS:</strong> prazo (até 30/10/2026) e cancelamento irretratável (até 20/12/2026) encerrados.`);
   }
   const cls=urgente?'ebox':'wbox';
   el.innerHTML = `<div class="${cls}">⏰ ${partes.join(' ')}</div>`;
