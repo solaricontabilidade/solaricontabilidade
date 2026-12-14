@@ -1801,11 +1801,11 @@ select option{background:var(--bg2)}
       <tbody>
         <tr><td>Teste / informativa</td><td class="aq">2026</td><td><strong style="color:var(--accent3)">0,9% — sem recolhimento efetivo</strong></td></tr>
         <tr><td>Início cobrança plena</td><td class="aq">2027</td><td>PIS e COFINS extintos; CBS entra em vigor</td></tr>
-        <tr><td>Alíquota de referência</td><td class="aq">2027</td><td>11,3% (calculada pelo TCU — Acórdão 28/10/2026); Senado pode confirmar ou alterar até 15/dez/2026</td></tr>
+        <tr><td>Alíquota de referência</td><td class="aq">2027</td><td>10,5% (Resolução do Senado nº 61/2026, publicada no DOU em 11/12/2026, já em vigor); cobrada a 10,4% em 2027 e 2028 (redutor de 0,1 p.p. para compensar o IBS)</td></tr>
         <tr><td>Extinção PIS/COFINS</td><td class="aq">01/01/2027</td><td>PIS e COFINS extintos. CBS vigora em alíquota cheia.</td></tr>
       </tbody>
     </table></div>
-    <div class="wbox" style="margin-top:.6rem;margin-bottom:0">⚠️ Em 2026: CBS calculada, destacada na NF-e e compensável com PIS/COFINS (art. 348 LC 214/2025). Empresas do Simples Nacional: isentas das alíquotas de teste 2026 (art. 348, III, "c" LC 214/2025) — entram em 2027. <strong>⚡ Atualização 28/10/2026:</strong> o TCU aprovou e calculou oficialmente a alíquota de referência da CBS em <strong>11,3%</strong> para 2027 (Acórdão no processo TC 006.529/2026-7) e enviou o cálculo ao Senado. O Senado tem até <strong>15/dez/2026</strong> para fixar o percentual padrão por resolução — se não deliberar, vigora provisoriamente os 11,3% calculados pelo TCU.</div>
+    <div class="wbox" style="margin-top:.6rem;margin-bottom:0">⚠️ Em 2026: CBS calculada, destacada na NF-e e compensável com PIS/COFINS (art. 348 LC 214/2025). Empresas do Simples Nacional: isentas das alíquotas de teste 2026 (art. 348, III, "c" LC 214/2025) — entram em 2027. <strong>✅ Atualização 11/12/2026:</strong> publicada no DOU a Resolução do Senado nº 61/2026 (ex-PRS 76/2026, relator senador Eduardo Braga), fixando a alíquota de referência da CBS em <strong>10,5%</strong> para 2027 — já em vigor, sem necessidade de sanção presidencial. Na prática, a alíquota-padrão cobrada será de <strong>10,4%</strong> em 2027 e 2028 — redutor de 0,1 ponto percentual para compensar o IBS, que fica em 0,1% nesse período.</div>
   </div>
 
   <!-- IBS -->
@@ -1973,10 +1973,10 @@ select option{background:var(--bg2)}
   <div class="panel-title" style="font-size:.95rem;margin-bottom:.75rem">🧮 Simulador CBS / IBS — 2026 e 2027</div>
 
   <div class="sbox" style="margin-bottom:1rem">
-    <strong>⚡ Status 28/10/2026:</strong> o TCU calculou e aprovou a alíquota de referência oficial da CBS em <strong>11,3%</strong> para 2027 (Acórdão, processo TC 006.529/2026-7) e enviou o resultado ao Senado.
-    Senado tem até <strong>15/dez/2026</strong> para fixar o percentual por resolução — se não deliberar, vigoram provisoriamente os 11,3% do TCU.
-    Estimativa anterior do Comitê Gestor (CGIBS nº 14, 31/jul/2026): CBS ≈ 9,21% + IBS ≈ 18,70% = 27,91% combinado — já superada pelo cálculo do TCU para a CBS.
-    Teto legal LC 214/2025: 26,5% combinado. A soma de 11,3% (CBS/TCU) + 18,70% (IBS/estimativa CGIBS) ultrapassaria esse teto — o Senado e o Comitê Gestor ainda podem ajustar os números antes da vigência. <strong>Alíquota definitiva ainda não publicada.</strong>
+    <strong>✅ Status 11/12/2026:</strong> publicada no DOU a Resolução do Senado nº 61/2026 (ex-PRS 76/2026, relatoria do senador Eduardo Braga, a partir do cálculo do TCU de 28/10/2026), fixando a alíquota de referência da CBS em <strong>10,5%</strong> para 2027 — já em vigor na data da publicação, sem necessidade de sanção presidencial.
+    Na prática, a alíquota-padrão cobrada é de <strong>10,4%</strong> em 2027 e 2028 — redutor de 0,1 ponto percentual para compensar o IBS, que fica em 0,1% nesse período (art. 344 LC 214/2025).
+    Estimativas anteriores (CGIBS nº 14, 31/jul/2026: CBS≈9,21%+IBS≈18,70%; TCU, 28/10/2026: CBS 11,3%) estão superadas pela Resolução do Senado nº 61/2026.
+    Teto legal LC 214/2025: 26,5% combinado. Com a CBS fixada em 10,5%, resta uma margem de referência de até 16,0 pontos percentuais para o IBS — mas a alíquota do IBS em si ainda depende de fixação própria pelo Comitê Gestor do IBS, prevista para antes de 2029.
   </div>
 
   <div class="g2">
@@ -1999,7 +1999,7 @@ select option{background:var(--bg2)}
       <label>Fase de simulação</label>
       <select id="cbs-fase">
         <option value="2026">2026 — Fase de testes (CBS 0,9% + IBS 0,1%)</option>
-        <option value="2027">2027 — Referência TCU (CBS 11,3% + IBS 0,1% transitório)</option>
+        <option value="2027">2027/2028 — Resolução do Senado nº 61/2026 (CBS 10,4% cobrada + IBS 0,1% transitório)</option>
         <option value="2027est">2027+ — Projeção CGIBS pré-TCU (CBS 9,21% + IBS 18,70%)</option>
         <option value="custom">Personalizado — inserir alíquota manualmente</option>
       </select>
@@ -2007,7 +2007,7 @@ select option{background:var(--bg2)}
     <div id="cbs-custom-fields" style="display:none">
       <div class="g2f">
         <div class="fg"><label>Alíquota CBS % (manual)</label>
-          <input id="cbs-al-custom" type="number" value="8.8" min="0" max="30" step="0.01"></div>
+          <input id="cbs-al-custom" type="number" value="10.4" min="0" max="30" step="0.01"></div>
         <div class="fg"><label>Alíquota IBS % (manual)</label>
           <input id="ibs-al-custom" type="number" value="0.1" min="0" max="25" step="0.01"></div>
       </div>
@@ -2038,16 +2038,16 @@ select option{background:var(--bg2)}
       <thead><tr><th>Ano</th><th>CBS (Federal)</th><th>IBS (Est./Mun.)</th><th>Eventos</th></tr></thead>
       <tbody>
         <tr><td class="aq">2026</td><td>0,9% (teste)</td><td>0,1% (teste)</td><td style="font-size:.72rem;color:var(--muted)">Fase teste. Simples isento. NF-e com campos CBS/IBS. Recolhimento compensável.</td></tr>
-        <tr><td class="aq">2027</td><td>11,3% (ref. TCU) ⚡</td><td>0,1% estadual + 0,05% municipal</td><td style="font-size:.72rem;color:var(--muted)">PIS e COFINS extintos. Imposto Seletivo inicia. Simples entra no sistema.</td></tr>
-        <tr><td class="aq">2028</td><td>Cheia</td><td>0,1% + 0,05% (transitório)</td><td style="font-size:.72rem;color:var(--muted)">CBS plena. IBS ainda em fase de testes ampliada.</td></tr>
+        <tr><td class="aq">2027</td><td>10,4% ✅ Senado 9/12/2026</td><td>0,1% estadual + 0,05% municipal</td><td style="font-size:.72rem;color:var(--muted)">PIS e COFINS extintos. Imposto Seletivo inicia. Simples entra no sistema.</td></tr>
+        <tr><td class="aq">2028</td><td>10,4%</td><td>0,1% + 0,05% (transitório)</td><td style="font-size:.72rem;color:var(--muted)">CBS no mesmo percentual de 2027 (redutor de 0,1 p.p. ainda vale). IBS ainda em fase de testes ampliada.</td></tr>
         <tr><td class="aq">2029</td><td>Cheia</td><td>10% da alíquota final</td><td style="font-size:.72rem;color:var(--muted)">Início redução ICMS/ISS: −90% em 2029.</td></tr>
         <tr><td class="aq">2030</td><td>Cheia</td><td>20% da alíquota final</td><td style="font-size:.72rem;color:var(--muted)">ICMS/ISS reduzidos a 80% da alíquota anterior.</td></tr>
         <tr><td class="aq">2031</td><td>Cheia</td><td>30% da alíquota final</td><td style="font-size:.72rem;color:var(--muted)">Continuidade da transição gradual.</td></tr>
         <tr><td class="aq">2032</td><td>Cheia</td><td>60% da alíquota final</td><td style="font-size:.72rem;color:var(--muted)">Penúltimo ano de transição. ICMS/ISS chegam a 0.</td></tr>
-        <tr style="background:rgba(16,185,129,.06)"><td class="aq" style="color:var(--accent2)"><strong>2033</strong></td><td style="color:var(--accent2)"><strong>Plena</strong></td><td style="color:var(--accent2)"><strong>100% (≈18,7% est.)</strong></td><td style="font-size:.72rem;color:var(--success)"><strong>Sistema tributário completamente reformado. CBS + IBS + IS substituem todos os 5 tributos.</strong></td></tr>
+        <tr style="background:rgba(16,185,129,.06)"><td class="aq" style="color:var(--accent2)"><strong>2033</strong></td><td style="color:var(--accent2)"><strong>10,5%</strong></td><td style="color:var(--accent2)"><strong>100% (≈16,0% est.)</strong></td><td style="font-size:.72rem;color:var(--success)"><strong>Sistema tributário completamente reformado. CBS + IBS + IS substituem todos os 5 tributos.</strong></td></tr>
       </tbody>
     </table></div>
-    <p style="font-size:.68rem;color:var(--muted);margin-top:.5rem">⚡ Alíquota CBS 2027: calculada pelo TCU em 11,3% (Acórdão de 28/10/2026, TC 006.529/2026-7), enviada ao Senado. Senado fixa por resolução até 15/dez/2026 — se não deliberar, vigora provisoriamente 11,3%. Fonte: LC 214/2025 arts.343-347 · LC 227/2026 · Resolução CGIBS nº 14/2026 · EC 132/2023.</p>
+    <p style="font-size:.68rem;color:var(--muted);margin-top:.5rem">✅ Alíquota de referência da CBS: 10,5%, fixada pela Resolução do Senado nº 61/2026 (publicada no DOU em 11/12/2026, já em vigor); cobrada a 10,4% em 2027/2028 (redutor de 0,1 p.p. para compensar o IBS). O IBS em si ainda depende de fixação própria pelo Comitê Gestor do IBS — o valor de ≈16,0% acima é a margem residual até o teto legal de 26,5%, não uma alíquota confirmada. Fonte: LC 214/2025 arts.343-347 · LC 227/2026 · Resolução do Senado nº 61/2026 (11/12/2026) · EC 132/2023.</p>
   </div>
 </div>
 
@@ -2278,6 +2278,96 @@ select option{background:var(--bg2)}
     </div>
     <p style="font-size:.68rem;color:var(--muted);margin-top:.5rem">DAS estimado = receita mensal × alíquota efetiva do Anexo III ou V para o RBT12 acumulado · Base: Res. CGSN 140/2018 · Tabelas LC 123/2006<br><sup>†</sup> CBS+IBS estimado = receita mensal × alíquota efetiva do ano/CNAE informados no Módulo 1 (botão "Comparar Regime Único × Híbrido"). No Regime <strong>Híbrido</strong>, esse valor passa a ser apurado separadamente (com direito a crédito) e o DAS é reduzido na parcela correspondente; no Regime <strong>Único</strong> (padrão), ele já está embutido na alíquota do Anexo mostrada na coluna "DAS estimado".</p>
   </div>
+
+  <div class="divider"></div>
+
+  <div class="section-head">🩺 Módulo 3 — Diagnóstico de Especialização: Saúde e Profissões Regulamentadas</div>
+  <div class="ibox">Ferramenta própria da especialização da Solari: a partir da profissão/área, do faturamento, da folha e da composição societária, mostra a elegibilidade à redução de CBS (LC 214/2025 arts. 127 e 130), os códigos de NFS-e sugeridos (NBS, cClassTrib, cIndOp) e o próximo passo de regime tributário — escolha do regime, Fator R e CNAE incluídos.</div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-title">Dados da Especialização</div>
+    <div class="g3">
+      <div class="fg"><label>Área / Profissão</label>
+        <select id="esp-prof">
+          <optgroup label="Saúde (redução de até 60% — art. 130)">
+            <option value="medico">Medicina — consulta</option>
+            <option value="cirurgia">Medicina — cirurgia/procedimento</option>
+            <option value="dentista">Odontologia</option>
+            <option value="psicologo">Psicologia</option>
+            <option value="fisioterapia">Fisioterapia</option>
+            <option value="to">Terapia ocupacional</option>
+            <option value="fono">Fonoaudiologia</option>
+            <option value="nutricao">Nutrição</option>
+            <option value="enfermagem">Enfermagem</option>
+            <option value="laboratorio">Laboratório de análises clínicas</option>
+            <option value="imagem">Diagnóstico por imagem</option>
+            <option value="vacinacao">Vacinação</option>
+          </optgroup>
+          <optgroup label="Profissões regulamentadas (redução de até 30% — art. 127)">
+            <option value="advogado">Advocacia</option>
+            <option value="arquiteto">Arquitetura</option>
+            <option value="engenheiro">Engenharia / Agronomia</option>
+            <option value="contador">Contabilidade</option>
+            <option value="economista">Economia</option>
+            <option value="estatistico">Estatística</option>
+            <option value="servsocial">Serviço social</option>
+            <option value="bibliotecario">Biblioteconomia</option>
+            <option value="biologo">Biologia / Química</option>
+            <option value="tecnicoind">Técnico industrial</option>
+            <option value="relpublicas">Relações públicas</option>
+            <option value="museologo">Museologia</option>
+            <option value="veterinario">Veterinária (pets)</option>
+            <option value="administrador">Administração ⚠️</option>
+            <option value="edfisica">Educação física ⚠️</option>
+            <option value="ecodomestica">Economia doméstica ⚠️</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="fg"><label>Faturamento mensal médio (R$)</label>
+        <input id="esp-rec" class="money" placeholder="30.000,00" oninput="mm(this)"></div>
+      <div class="fg"><label>Folha mensal — pró-labore + salários (R$)</label>
+        <input id="esp-fol" class="money" placeholder="8.000,00" oninput="mm(this)"></div>
+    </div>
+    <div class="g3">
+      <div class="fg"><label>Regime tributário atual</label>
+        <select id="esp-regime">
+          <option value="naosei">Ainda não decidido / abrindo CNPJ agora</option>
+          <option value="simples3">Simples Nacional — Anexo III</option>
+          <option value="simples5">Simples Nacional — Anexo V</option>
+          <option value="presumido">Lucro Presumido</option>
+          <option value="real">Lucro Real</option>
+          <option value="pf">Pessoa física (autônomo / RPA)</option>
+        </select>
+      </div>
+      <div class="fg"><label>% do faturamento vindo de empresas/convênios (B2B)</label>
+        <input id="esp-b2b" type="number" min="0" max="100" step="5" value="30"></div>
+      <div class="fg"><label>Local de atendimento</label>
+        <select id="esp-local">
+          <option value="estabelecimento">No próprio estabelecimento</option>
+          <option value="externo">Em hospital/empresa de terceiro ou domicílio do cliente</option>
+          <option value="distancia">A distância (telessaúde / consultoria remota)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-title" style="font-size:.8rem;margin-top:.9rem">Condições para a redução de CBS (arts. 127 e 130, LC 214/2025)</div>
+    <div class="g3">
+      <div class="checkbox-row" style="display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:400;line-height:1.4">
+        <input type="checkbox" id="esp-registro" checked style="width:auto;margin-top:2px">
+        <label for="esp-registro">Todos os sócios são habilitados/registrados no conselho da categoria</label>
+      </div>
+      <div class="checkbox-row" style="display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:400;line-height:1.4">
+        <input type="checkbox" id="esp-semPJ" checked style="width:auto;margin-top:2px">
+        <label for="esp-semPJ">Nenhum sócio é pessoa jurídica nem participa de outra empresa</label>
+      </div>
+      <div class="checkbox-row" style="display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:400;line-height:1.4">
+        <input type="checkbox" id="esp-semMix" checked style="width:auto;margin-top:2px">
+        <label for="esp-semMix">A nota fiscal não mistura a atividade regulamentada com outra atividade</label>
+      </div>
+    </div>
+    <button class="btn" onclick="gerarDiagnosticoEspecializacao()" style="margin-top:.9rem">Gerar Diagnóstico de Especialização</button>
+  </div>
+
+  <div id="esp-result"></div>
 </div>
 </div>
 
@@ -2373,8 +2463,14 @@ select option{background:var(--bg2)}
 <script>
 
 // ═══ CNAE / CBS / IBS — constantes e funções adicionais ═══
-const AL_CBS_REF = 0.088;
-const AL_IBS_REF = 0.177;
+// CBS: 10,5% — alíquota de referência fixada pela Resolução do Senado nº 61/2026
+// (ex-PRS 76/2026), publicada no DOU em 11/12/2026, já em vigor. Alíquota-padrão
+// efetivamente cobrada: 10,4% em 2027/2028 (redutor de 0,1 p.p. — ver CBS_CHARGED_2027_2028).
+// IBS: 16,0% — margem residual até o teto legal de 26,5% (LC 214/2025), NÃO é a
+// alíquota definitiva do IBS, que ainda depende de fixação própria pelo Comitê
+// Gestor do IBS (prevista para antes da fase real de transição em 2029).
+const AL_CBS_REF = 0.105;
+const AL_IBS_REF = 0.160;
 const AL_TOTAL   = AL_CBS_REF + AL_IBS_REF;
 const AL_IBS_27  = 0.001;
 const CNAE_DB = [
@@ -2855,8 +2951,8 @@ function gerarRelatorio(){
       ${cnae_html}${fr_html}
 
       <div style="font-size:.72rem;color:var(--muted);line-height:1.7;padding-top:.75rem;border-top:1px solid var(--border)">
-        Este relatório é informativo e baseado na legislação vigente até 28/10/2026.
-        A alíquota de referência da CBS para 2027 foi calculada pelo TCU em 11,3%; a alíquota definitiva ainda será fixada (ou confirmada) pelo Senado Federal (prazo: 15/dez/2026).
+        Este relatório é informativo e baseado na legislação vigente até 11/12/2026.
+        A alíquota de referência da CBS para 2027 foi fixada em 10,5% pela Resolução do Senado nº 61/2026 (publicada no DOU em 11/12/2026, já em vigor); a alíquota-padrão efetivamente cobrada é de 10,4% em 2027 e 2028.
         Recomendamos revisão com o contador antes de reprecificar produtos/serviços.
       </div>
 
@@ -2964,7 +3060,7 @@ function simularCNAE(idx){
         ⚠️ <strong>Importante:</strong> O enquadramento não depende apenas do CNAE. 
         Para profissões do art.127 (redução 30%), é necessário verificar composição societária, 
         habilitação dos sócios e objeto social. Consulte um contador especializado antes de 
-        parametrizar os documentos fiscais. Alíquota CBS 2027: referência de 11,3% calculada pelo TCU (28/10/2026) — Senado confirma ou altera até 15/dez/2026.<br>
+        parametrizar os documentos fiscais. Alíquota CBS 2027: referência de 10,5% fixada pela Resolução do Senado nº 61/2026 (11/12/2026); alíquota-padrão cobrada de 10,4% em 2027 e 2028.<br>
         Fontes: ${art} · EC 132/2023 · LC 214/2025 · LC 227/2026.
       </p>
     </div>
@@ -3024,6 +3120,153 @@ function simularMensal(){
   document.getElementById('sim-result').style.display='block';
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// MÓDULO 3 — DIAGNÓSTICO DE ESPECIALIZAÇÃO: SAÚDE E PROFISSÕES REGULAMENTADAS
+// Fonte dos códigos: Anexo VIII do Portal Nacional da NFS-e (correlação item
+// LC 116 × NBS × cIndOp × cClassTrib) v1.02.00 de 26/10/2026; Anexo VII
+// (cIndOp) v1.03.00; NT SE/CGNFS-e 009/2026; FAQ NFS-e v1.5 (23/11/2026).
+// Elegibilidade: LC 214/2025 arts. 127 (profissões, redução 30%) e 130
+// (saúde, redução 60%). cClassTrib padrão: 200052 (profissões) / 200029 (saúde).
+// ═══════════════════════════════════════════════════════════════════════════
+const ESP_DATA = {
+  // ── Saúde — cClassTrib 200029, redução de 60% (art. 130) ──
+  medico:      { label:'Medicina — consulta', grupo:'saude', cTribNac:'040101', nbs:'1.2301.22.00', cnae:'8630-5/03 — Atividade médica ambulatorial restrita a consultas' },
+  cirurgia:    { label:'Medicina — cirurgia/procedimento', grupo:'saude', cTribNac:'040303', nbs:'1.2301.11.00', cnae:'8630-5/01 — Atividade médica ambulatorial com recursos para procedimentos cirúrgicos' },
+  dentista:    { label:'Odontologia', grupo:'saude', cTribNac:'041201', nbs:'1.2301.23.00', cnae:'8630-5/04 — Atividade odontológica' },
+  psicologo:   { label:'Psicologia', grupo:'saude', cTribNac:'041601', nbs:'1.2301.98.00', cnae:'8650-0/03 — Atividades de psicologia e psicanálise' },
+  fisioterapia:{ label:'Fisioterapia', grupo:'saude', cTribNac:'040802', nbs:'1.2301.92.00', cnae:'8650-0/01 — Atividades de fisioterapia' },
+  to:          { label:'Terapia ocupacional', grupo:'saude', cTribNac:'040801', nbs:'1.2301.99.00', cnae:'8650-0/08 — Atividades de terapia ocupacional' },
+  fono:        { label:'Fonoaudiologia', grupo:'saude', cTribNac:'040803', nbs:'1.2301.99.00', cnae:'8650-0/05 — Atividades de fonoaudiologia' },
+  nutricao:    { label:'Nutrição', grupo:'saude', cTribNac:'041001', nbs:'1.2301.99.00', cnae:'8650-0/06 — Atividades de nutricionistas' },
+  enfermagem:  { label:'Enfermagem', grupo:'saude', cTribNac:'040601', nbs:'1.2301.91.00', cnae:'8650-0/02 — Atividades de enfermagem' },
+  laboratorio: { label:'Laboratório de análises clínicas', grupo:'saude', cTribNac:'040201', nbs:'1.2301.93.00', cnae:'8640-2/02 — Laboratórios clínicos' },
+  imagem:      { label:'Diagnóstico por imagem', grupo:'saude', cTribNac:'040205', nbs:'1.2301.94.00', cnae:'8640-2/xx — conforme a modalidade (radiologia, tomografia, ressonância etc.)' },
+  vacinacao:   { label:'Vacinação', grupo:'saude', cTribNac:'040303', nbs:'1.2301.21.00 (sem NBS específica na tabela)', cnae:null },
+  // ── Profissões regulamentadas — cClassTrib 200052, redução de 30% (art. 127) ──
+  advogado:    { label:'Advocacia', grupo:'profissao', cTribNac:'171401', nbs:'1.1301.20.00 / 1.1301.10.00', cnae:'6911-7/01 — Serviços advocatícios' },
+  arquiteto:   { label:'Arquitetura', grupo:'profissao', cTribNac:'070104', nbs:'1.1402.12.00 / .13 / .11', cnae:'7111-1/00 — Serviços de arquitetura' },
+  engenheiro:  { label:'Engenharia / Agronomia', grupo:'profissao', cTribNac:'070101 / 070102', nbs:'1.1403.21.10 a 1.1403.90.00', cnae:'7112-0/00 — Serviços de engenharia (agronomia: confirme o CNAE específico com a Solari)' },
+  contador:    { label:'Contabilidade', grupo:'profissao', cTribNac:'171901', nbs:'1.1302.21.00', cnae:'6920-6/01 — Atividades de contabilidade' },
+  economista:  { label:'Economia', grupo:'profissao', cTribNac:'172001', nbs:'1.0905.50.00 / 1.1401.12.00', cnae:null },
+  estatistico: { label:'Estatística', grupo:'profissao', cTribNac:'172101', nbs:'1.1415.00.00', cnae:null },
+  servsocial:  { label:'Serviço social', grupo:'profissao', cTribNac:'270101', nbs:'1.2304.90.00', cnae:null },
+  bibliotecario:{ label:'Biblioteconomia', grupo:'profissao', cTribNac:'290101', nbs:'1.1415.00.00', cnae:null },
+  biologo:     { label:'Biologia / Química', grupo:'profissao', cTribNac:'300101 / 300102', nbs:'1.1415.00.00', cnae:null },
+  tecnicoind:  { label:'Técnico industrial', grupo:'profissao', cTribNac:'310101-310104', nbs:'1.1415.00.00', cnae:null },
+  relpublicas: { label:'Relações públicas', grupo:'profissao', cTribNac:'350103', nbs:'1.1401.32.00', cnae:null },
+  museologo:   { label:'Museologia', grupo:'profissao', cTribNac:'380101', nbs:'1.1415.00.00', cnae:null },
+  veterinario: { label:'Veterinária (pets)', grupo:'profissao', cTribNac:'050101', nbs:'1.1405.12.00', cnae:'7500-1/00 — Atividades veterinárias', cIndOpVet:true },
+  // ── Exceções sinalizadas pelo Anexo VIII (NÃO seguem o padrão 200052/30%) ──
+  administrador:{ label:'Administração', grupo:'profissao', excecao:'Administrador (itens 17.01/17.12) sem combinação com o cClassTrib 200052 recai em 000001 (sem a redução automática de 30%). Avalie com a Solari o enquadramento correto antes de parametrizar a nota.' },
+  edfisica:    { label:'Educação física', grupo:'profissao', excecao:'Educação física (item 06.04) só aceita cClassTrib 200041 — educação desportiva (NBS 1.2205.12.00), com redução de 60% pelo art. 141, I (setor de educação, não o art. 127) — ou 000001, sem redução. Não é o mesmo benefício das demais profissões regulamentadas.' },
+  ecodomestica:{ label:'Economia doméstica', grupo:'profissao', excecao:'Economista doméstico sem combinação com o cClassTrib 200052 recai em 000001 (sem a redução automática de 30%). Avalie com a Solari o enquadramento correto antes de parametrizar a nota.' },
+};
+
+function gerarDiagnosticoEspecializacao(){
+  const profKey = document.getElementById('esp-prof').value;
+  const d = ESP_DATA[profKey];
+  const rec = pm(document.getElementById('esp-rec').value);
+  const fol = pm(document.getElementById('esp-fol').value);
+  const regime = document.getElementById('esp-regime').value;
+  const b2b = Math.max(0,Math.min(100,+document.getElementById('esp-b2b').value||0));
+  const local = document.getElementById('esp-local').value;
+  const temRegistro = document.getElementById('esp-registro').checked;
+  const semPJ = document.getElementById('esp-semPJ').checked;
+  const semMix = document.getElementById('esp-semMix').checked;
+  if(!rec){ alert('Informe o faturamento mensal médio.'); return; }
+
+  const out = document.getElementById('esp-result');
+  let html = '';
+
+  // ── Caso de exceção (fora do padrão 200052/30%) ──
+  if(d.excecao){
+    html += `<div class="wbox">⚠️ <strong>${d.label} é uma exceção na tabela oficial:</strong> ${d.excecao}</div>`;
+    out.innerHTML = html;
+    return;
+  }
+
+  const cClassTrib = d.grupo==='saude' ? '200029' : '200052';
+  const reducaoPct = d.grupo==='saude' ? 60 : 30;
+  const art = d.grupo==='saude' ? 'art. 130' : 'art. 127';
+  const elegivel = temRegistro && semPJ && semMix;
+
+  // ── cIndOp: saúde e veterinária variam por local de atendimento ──
+  let cIndOp, cIndOpNota='';
+  if(d.grupo==='saude'){
+    cIndOp = local==='estabelecimento' ? '030101' : local==='externo' ? '030102' : '100301';
+    cIndOpNota = local==='distancia' ? ' (telessaúde — só onde a tabela do Anexo VIII permite para esta atividade; confirme antes de emitir)' : '';
+  } else if(d.cIndOpVet){
+    cIndOp = local==='externo' ? '050102' : '050101';
+    if(local==='distancia') cIndOpNota = ' (atendimento a distância não previsto para veterinária na tabela — use 050101 e confirme com a Solari)';
+  } else {
+    cIndOp = '100301';
+    cIndOpNota = ' (não varia pelo local de atendimento para esta profissão)';
+  }
+
+  // ── Elegibilidade e alíquota efetiva ──
+  const aliqCheia = CBS_CHARGED_2027_2028; // 10,4% — Resolução do Senado nº 61/2026
+  const aliqEfetiva = elegivel ? aliqCheia*(1-reducaoPct/100) : aliqCheia;
+  const economiaMensal = rec*(aliqCheia-aliqEfetiva);
+
+  if(elegivel){
+    html += `<div class="sbox">✅ <strong>Elegível à redução de ${reducaoPct}% (${art}, LC 214/2025):</strong> ${d.label} reduz a CBS de ${pct(aliqCheia)} para <strong>${pct(aliqEfetiva)}</strong>, desde que a composição societária e a nota fiscal se mantenham como informado acima.</div>`;
+  } else {
+    const motivos=[];
+    if(!temRegistro) motivos.push('nem todos os sócios são habilitados/registrados no conselho');
+    if(!semPJ) motivos.push('há sócio pessoa jurídica ou participação em outra empresa');
+    if(!semMix) motivos.push('a nota mistura a atividade regulamentada com outra atividade');
+    html += `<div class="ebox">❌ <strong>Não elegível à redução de ${reducaoPct}% (${art}):</strong> ${motivos.join('; ')}. Enquanto isso não for corrigido, a CBS é cobrada cheia, em <strong>${pct(aliqCheia)}</strong>.</div>`;
+  }
+
+  let rows = hSec(`Códigos sugeridos para NFS-e — ${d.label}`);
+  rows += hRow('cTribNac (item LC 116)','código de tributação nacional',d.cTribNac,'n');
+  rows += hRow('NBS','Nomenclatura Brasileira de Serviços',d.nbs,'n');
+  rows += hRow('cClassTrib','classificação tributária',cClassTrib+` (${d.grupo==='saude'?'saúde':'profissões'})`,'n');
+  rows += hRow('cIndOp','código do indicador de operação'+cIndOpNota,cIndOp,'n');
+  rows += hRow('CNAE sugerido', d.cnae?'confirme no cartão CNPJ':'sem código confiável aqui', d.cnae||'Consulte a Solari para confirmar o CNAE ideal', d.cnae?'n':'p');
+  rows += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">O emissor recusa conjunto cTribNac/NBS/cClassTrib/cIndOp fora do Anexo VIII do Portal Nacional da NFS-e (v1.02.00, 26/10/2026). Confirme a combinação exata da sua atividade antes de parametrizar o sistema de emissão.</span></div>`;
+
+  html += `<div id="esp-metrics" class="metrics-row" style="margin:1rem 0"></div><div id="esp-result-codigos"></div><div id="esp-regime-result"></div>`;
+  out.innerHTML = html;
+  showMetrics('esp-metrics',[
+    ['CBS cheia', pct(aliqCheia), 'var(--muted)'],
+    ['CBS efetiva', pct(aliqEfetiva), elegivel?'var(--success)':'var(--danger)'],
+    ['Economia mensal estimada', fmt(economiaMensal), 'var(--accent2)'],
+    ['% do faturamento PJ/convênio', b2b+'%', 'var(--accent)'],
+  ]);
+  hole('esp-result-codigos', rows, '', 'Enquadramento na NFS-e 2027', d.label);
+
+  // ── Regime tributário: Fator R + DAS (Simples) ou link para calculadora dedicada ──
+  let regimeHtml = '';
+  if(regime==='simples3' || regime==='simples5' || regime==='naosei'){
+    if(fol>0){
+      const fatorR = fol/rec;
+      const anexoRec = fatorR>=0.28 ? 'III' : 'V';
+      const rbt12 = rec*12;
+      const dasIII = dasAnexo('III',rbt12)*rec;
+      const dasV   = dasAnexo('V',rbt12)*rec;
+      regimeHtml += `<div class="card" style="margin-top:1rem">
+        <div class="card-title">Simples Nacional — Fator R e Anexo recomendado</div>
+        <div class="metrics-row">
+          <div class="metric"><div class="ml">Fator R (folha ÷ faturamento)</div><div class="mv" style="color:${fatorR>=0.28?'var(--success)':'var(--warning)'}">${pct(fatorR)}</div></div>
+          <div class="metric"><div class="ml">Anexo recomendado</div><div class="mv" style="color:${fatorR>=0.28?'var(--success)':'var(--warning)'}">${anexoRec}</div></div>
+          <div class="metric"><div class="ml">DAS estimado — Anexo III</div><div class="mv">${fmt(dasIII)}</div></div>
+          <div class="metric"><div class="ml">DAS estimado — Anexo V</div><div class="mv">${fmt(dasV)}</div></div>
+        </div>
+        <p style="font-size:.7rem;color:var(--muted);margin-top:.5rem">RBT12 estimado como faturamento mensal × 12. Para a evolução mês a mês, use o <a href="#" onclick="go('fatorr',document.querySelector('.nav-btn[onclick*=fatorr]'));return false" style="color:var(--accent)">Módulo Fator R completo</a> ou o <strong>Módulo 2</strong> deste painel.</p>
+      </div>`;
+    } else {
+      regimeHtml += `<div class="ibox">Informe a folha mensal para calcular o Fator R e o Anexo do Simples recomendado.</div>`;
+    }
+  } else if(regime==='presumido' || regime==='real'){
+    const alvo = regime==='presumido' ? 'presumido' : 'real';
+    const nomeAlvo = regime==='presumido' ? 'Lucro Presumido' : 'Lucro Real';
+    regimeHtml += `<div class="ibox">Para a apuração completa de IRPJ/CSLL no ${nomeAlvo} (incluindo equiparação hospitalar, quando aplicável), use a calculadora dedicada com o faturamento de ${fmt(rec)}/mês: <a href="#" onclick="go('${alvo}',document.querySelector('.nav-btn[onclick*=${alvo}]'));return false" style="color:var(--accent)">→ Abrir ${nomeAlvo}</a>.</div>`;
+  } else if(regime==='pf'){
+    regimeHtml += `<div class="wbox">⚠️ Atuando como pessoa física (autônomo/RPA), não há CNPJ para aplicar a redução de CBS/IBS da Reforma — ela é um benefício da pessoa jurídica. Avalie com a Solari se vale a pena abrir CNPJ para capturar a redução de ${reducaoPct}%.</div>`;
+  }
+  document.getElementById('esp-regime-result').innerHTML = regimeHtml;
+}
 
 function switchTab(id,el){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
@@ -6266,27 +6509,34 @@ function simularFatorR(){
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CBS / IBS — Reforma Tributária (LC 214/2025 + LC 227/2026)
-// Dados: 28/10/2026 — TCU calculou e aprovou a alíquota de referência da CBS em 11,3% (Acórdão, TC 006.529/2026-7), enviada ao Senado (prazo p/ fixar: 15/dez/2026)
+// Dados: 11/12/2026 — publicada no DOU a Resolução do Senado nº 61/2026 (ex-PRS 76/2026), fixando a alíquota de referência da CBS em 10,5% para 2027 (base: cálculo do TCU de 28/10/2026, Acórdão TC 006.529/2026-7). Alíquota-padrão efetivamente cobrada: 10,4% em 2027 e 2028 (redutor de 0,1 p.p. para compensar o IBS transitório)
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Alíquotas por fase (LC 214/2025 arts.343,346; TCU — Acórdão 28/10/2026, TC 006.529/2026-7; Res. CGIBS nº 14/2026)
+// Alíquotas por fase (LC 214/2025 arts.343,344,346; Resolução do Senado nº 61/2026, 11/12/2026)
 const CBS_FASES = {
   '2026':    { cbs: 0.009, ibs: 0.001, label: '2026 — teste', nota: 'Valores compensáveis com PIS/COFINS. Simples isento.' },
-  '2027':    { cbs: 0.113, ibs: 0.001, label: '2027 — referência TCU', nota: 'CBS calculada pelo TCU em 11,3% (Acórdão 28/10/2026, TC 006.529/2026-7). IBS transitório 0,1% (art.344 LC214). Senado confirma ou altera por resolução até 15/dez/2026 — se não deliberar, vigora provisoriamente 11,3%.' },
-  '2027est': { cbs: 0.0921,ibs: 0.187, label: '2027+ — projeção CGIBS (pré-TCU)', nota: 'Estimativa anterior do Comitê Gestor (CGIBS nº 14/2026, 31/jul/2026): CBS 9,21% + IBS 18,70% = 27,91%. Já superada pelo cálculo do TCU para a CBS (11,3%). Teto legal: 26,5%. NÃO é alíquota definitiva.' },
+  '2027':    { cbs: 0.104, ibs: 0.001, label: '2027/2028 — Resolução do Senado nº 61/2026', nota: 'Alíquota de referência da CBS fixada em 10,5% pela Resolução do Senado nº 61/2026 (DOU 11/12/2026, já em vigor; base: cálculo do TCU, Acórdão 28/10/2026, TC 006.529/2026-7). Alíquota-padrão efetivamente cobrada: 10,4% em 2027 e 2028 — redutor de 0,1 p.p. para compensar o IBS transitório de 0,1% (art.344 LC214).' },
+  '2027est': { cbs: 0.0921,ibs: 0.187, label: '2027+ — projeção CGIBS (pré-TCU)', nota: 'Estimativa anterior do Comitê Gestor (CGIBS nº 14/2026, 31/jul/2026): CBS 9,21% + IBS 18,70% = 27,91%. Já superada pela Resolução do Senado nº 61/2026 (CBS 10,5% de referência / 10,4% cobrada). Teto legal: 26,5%. NÃO é alíquota definitiva do IBS.' },
   'custom':  { cbs: null, ibs: null, label: 'Personalizado', nota: 'Use para simular cenários específicos.' }
 };
 
 // ═══ CRONOGRAMA COMPLETO DA TRANSIÇÃO — CBS + IBS por ano (2026-2033) ═══
-// Base legal: EC 132/2023 (ADCT art.125-131) · LC 214/2025 · Alíquotas de
-// referência: CBS 8,8% + IBS 17,7% = 26,5% (teto legal — AL_CBS_REF/AL_IBS_REF).
+// Base legal: EC 132/2023 (ADCT art.125-131) · LC 214/2025 · Alíquota de
+// referência da CBS: 10,5% (Resolução do Senado nº 61/2026, 11/12/2026);
+// cobrada a 10,4% em 2027/2028 (redutor de 0,1 p.p. compensando o IBS
+// transitório — volta à referência plena de 10,5% a partir de 2029, quando o
+// IBS passa a seguir seu próprio cronograma de implantação). IBS: referência
+// de 16,0% — margem residual até o teto legal de 26,5% (AL_CBS_REF/AL_IBS_REF),
+// NÃO a alíquota definitiva, que ainda depende de fixação própria pelo
+// Comitê Gestor do IBS.
 // CBS entra "de uma vez" em 2027 (federal, substitui PIS/COFINS integralmente).
 // IBS sobe em degraus de 10% a.a. de 2029 a 2032 (ICMS/ISS caem na mesma proporção),
 // completando 100% em 2033 (extinção do ICMS e do ISS).
+const CBS_CHARGED_2027_2028 = 0.104; // alíquota-padrão efetivamente cobrada (redutor de 0,1 p.p.)
 const FASES_REFORMA = [
   {ano:2026, cbs:0.009,  ibs:0.001,  pctIBS:0,   nota:'Ano-teste — valores simbólicos, compensáveis com PIS/COFINS, sem efeito de caixa real. Simples Nacional e MEI isentos (art.348 LC214/2025).'},
-  {ano:2027, cbs:AL_CBS_REF, ibs:0.001,  pctIBS:0,   nota:'CBS passa a ser cobrada em sua totalidade — extinção de PIS e COFINS. IBS ainda em fase de teste (0,1% — art.344 LC214/2025).'},
-  {ano:2028, cbs:AL_CBS_REF, ibs:0.001,  pctIBS:0,   nota:'Igual a 2027 — a transição real do ICMS/ISS para o IBS só começa em 2029.'},
+  {ano:2027, cbs:CBS_CHARGED_2027_2028, ibs:0.001,  pctIBS:0,   nota:'CBS passa a ser cobrada em sua totalidade, a 10,4% (redutor de 0,1 p.p. sobre a referência de 10,5% — Resolução do Senado nº 61/2026) — extinção de PIS e COFINS. IBS ainda em fase de teste (0,1% — art.344 LC214/2025).'},
+  {ano:2028, cbs:CBS_CHARGED_2027_2028, ibs:0.001,  pctIBS:0,   nota:'Igual a 2027 — CBS cobrada a 10,4%. A transição real do ICMS/ISS para o IBS só começa em 2029.'},
   {ano:2029, cbs:AL_CBS_REF, ibs:AL_IBS_REF*0.10, pctIBS:10,  nota:'IBS entra com 10% do valor de referência; ICMS/ISS reduzidos em 10% (EC132/2023, ADCT art.128).'},
   {ano:2030, cbs:AL_CBS_REF, ibs:AL_IBS_REF*0.20, pctIBS:20,  nota:'IBS a 20% do valor de referência; ICMS/ISS reduzidos em 20%.'},
   {ano:2031, cbs:AL_CBS_REF, ibs:AL_IBS_REF*0.30, pctIBS:30,  nota:'IBS a 30% do valor de referência; ICMS/ISS reduzidos em 30%.'},
@@ -6415,7 +6665,7 @@ function simularReformaPrecificacao(){
     rows+=hRow('Aumento nominal necessário (2026 → 2033) para manter a mesma margem','se o preço não for reajustado, a margem é quem absorve',`${aumento>=0?'+':''}${fmt(aumento)} (${aumentoPct.toFixed(2)}%)`,aumento>=0?'m':'p');
   }
 
-  rows+=`<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">⚠️ Simulação aplicável a empresas do Lucro Presumido, Lucro Real ou Simples Nacional no <strong>regime híbrido</strong> (que destacam CBS/IBS por fora). No Simples Nacional <strong>regime regular</strong>, esses tributos permanecem embutidos na alíquota do Anexo (DAS) e não são destacados separadamente — consulte o painel "Simulador Reforma + Simples" para avaliar qual regime é mais vantajoso. Alíquotas de referência: CBS 8,8% + IBS 17,7% = 26,5% (teto legal, LC 214/2025); valores de 2027 em diante sujeitos a fixação definitiva pelo Senado.</span></div>`;
+  rows+=`<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">⚠️ Simulação aplicável a empresas do Lucro Presumido, Lucro Real ou Simples Nacional no <strong>regime híbrido</strong> (que destacam CBS/IBS por fora). No Simples Nacional <strong>regime regular</strong>, esses tributos permanecem embutidos na alíquota do Anexo (DAS) e não são destacados separadamente — consulte o painel "Simulador Reforma + Simples" para avaliar qual regime é mais vantajoso. Alíquota de referência da CBS: 10,5% (Resolução do Senado nº 61/2026, 11/12/2026), cobrada a 10,4% em 2027/2028; IBS ainda depende de fixação própria pelo Comitê Gestor do IBS — teto legal combinado de 26,5% (LC 214/2025).</span></div>`;
 
   const tots=hTot('Alíquota efetiva em 2033 (referência plena)',fmtPct((FASES_REFORMA[7].cbs+FASES_REFORMA[7].ibs)*fator),'warn');
   hole('pcr-result',rows,tots,'Reforma Tributária','Simulação 2026–2033');
@@ -6695,8 +6945,8 @@ function calcCBSIBS(){
 // ── CNAE/IBS/FATOR R — funções da nova ferramenta ──
 
 // ═══════════════════════════════════════════════════════════════════════════
-// CONSTANTES — Alíquotas de referência (CBS: TCU 28/10/2026, 11,3%; IBS: estimativa, não definitiva)
-// LC 214/2025 · Res. CGIBS nº 14/2026 · TCU Acórdão TC 006.529/2026-7 (28/10/2026) · Status 28/10/2026
+// CONSTANTES — Alíquotas de referência (CBS: Resolução do Senado nº 61/2026, 10,5% — cobrada a 10,4% em 2027/2028; IBS: estimativa, não definitiva)
+// LC 214/2025 · Res. CGIBS nº 14/2026 · TCU Acórdão TC 006.529/2026-7 (28/10/2026) · Resolução do Senado nº 61/2026 (DOU 11/12/2026) · Status 11/12/2026
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ═══════════════════════════════════════════════════════════════════════════
