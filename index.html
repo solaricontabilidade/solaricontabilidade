@@ -1008,6 +1008,9 @@
         }
 
         .segment-card i { color: var(--gold); font-size: 1rem; flex-shrink: 0; }
+        .segment-card { text-decoration: none; cursor: default; }
+        a.segment-card { cursor: pointer; }
+        a.segment-card:hover { color: var(--gold); }
 
         @media (max-width: 980px) {
             .segments-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1191,6 +1194,129 @@
             .mei-tech-copy > p, .mei-tech-copy .mei-mini-list { margin-left: auto; margin-right: auto; }
             .mei-mini-list li { justify-content: center; text-align: left; max-width: 380px; margin: 0 auto; }
             .mei-tech-badge { margin-left: auto; margin-right: auto; }
+        }
+
+        /* ---------- Especialidade: Saúde e Profissões Regulamentadas ---------- */
+        .niche-section {
+            background: radial-gradient(ellipse 900px 420px at 50% 0%, rgba(212, 160, 23, 0.08), transparent 70%);
+        }
+
+        .niche-panel {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2.8rem;
+            align-items: center;
+            background: linear-gradient(160deg, rgba(212, 160, 23, 0.07), rgba(255, 255, 255, 0.02));
+            border: 1px solid var(--border-gold);
+            border-radius: 18px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .niche-panel::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(212, 160, 23, 0.16), rgba(212, 160, 23, 0) 70%);
+            pointer-events: none;
+        }
+
+        .niche-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(212, 160, 23, 0.12);
+            border: 1px solid var(--border-gold);
+            color: var(--gold);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            margin-bottom: 1.3rem;
+        }
+
+        .niche-copy h2 {
+            font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+            line-height: 1.3;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .niche-copy > p {
+            color: var(--muted);
+            font-size: 1rem;
+            max-width: 500px;
+            margin-bottom: 1.6rem;
+            position: relative;
+        }
+
+        .niche-mini-list {
+            list-style: none;
+            position: relative;
+            margin-bottom: 1.8rem;
+        }
+
+        .niche-mini-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            padding: 0.5rem 0;
+            color: var(--off-white);
+            font-size: 0.92rem;
+        }
+
+        .niche-mini-list i {
+            color: var(--gold);
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .niche-cta {
+            position: relative;
+            background: rgba(5, 18, 33, 0.55);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 2.2rem;
+            text-align: center;
+        }
+
+        .niche-cta .cta-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(212, 160, 23, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.4rem;
+            margin: 0 auto 1.1rem;
+        }
+
+        .niche-cta h3 {
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            color: var(--off-white);
+            margin-bottom: 0.5rem;
+        }
+
+        .niche-cta p {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 1.4rem;
+        }
+
+        @media (max-width: 900px) {
+            .niche-panel { grid-template-columns: 1fr; padding: 2.2rem; text-align: center; }
+            .niche-copy > p, .niche-copy .niche-mini-list { margin-left: auto; margin-right: auto; }
+            .niche-mini-list li { justify-content: center; text-align: left; max-width: 380px; margin: 0 auto; }
+            .niche-badge { margin-left: auto; margin-right: auto; }
         }
 
         /* ---------- About visual ---------- */
@@ -1428,6 +1554,7 @@
             </a>
             <ul class="nav-links" id="navLinks">
                 <li><a href="#servicos">Serviços</a></li>
+                <li><a href="/saude-profissoes-regulamentadas.html" style="color: var(--gold);">Saúde &amp; Profissões</a></li>
                 <li><a href="#diferencial">Soluções</a></li>
                 <li><a href="#ferramentas">Ferramentas</a></li>
                 <li><a href="#localizacao">Localização</a></li>
@@ -1522,6 +1649,30 @@
 
     <main id="conteudo">
 
+        <section class="niche-section" style="padding: 3.5rem 0 1rem;">
+            <div class="container">
+                <div class="niche-panel reveal">
+                    <div class="niche-copy">
+                        <span class="niche-badge"><i class="fa-solid fa-staff-snake"></i> Novo foco de especialização</span>
+                        <h2>Saúde e profissões regulamentadas: a Reforma Tributária muda a conta do seu imposto em 2027.</h2>
+                        <p>Médicos, dentistas, psicólogos, advogados, engenheiros, contadores e outras 18 profissões regulamentadas ganham reduções específicas de CBS na Reforma — até <strong style="color: var(--gold);">60%</strong> para a saúde e <strong style="color: var(--gold);">30%</strong> para as demais. A Solari se aprofundou nessas regras para te mostrar, com números, se o seu regime e a sua estrutura ainda são os ideais.</p>
+                        <ul class="niche-mini-list">
+                            <li><i class="fa-solid fa-check"></i> Diagnóstico do regime certo para 2027 (Simples, Presumido ou Real)</li>
+                            <li><i class="fa-solid fa-check"></i> Casos reais: economias de R$ 20 mil a R$ 37 mil por ano em clientes da área</li>
+                            <li><i class="fa-solid fa-check"></i> Continuamos atendendo <strong>todos os segmentos</strong> — agro, comércio, e-commerce, holdings e muito mais</li>
+                        </ul>
+                        <a href="/saude-profissoes-regulamentadas.html" class="btn btn-primary">Ver o guia completo da Reforma <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="niche-cta">
+                        <div class="cta-icon"><i class="fa-solid fa-calculator"></i></div>
+                        <h3>Quanto imposto você deveria pagar?</h3>
+                        <p>Fale com a Solari e descubra o quanto sua profissão pode economizar com as regras de 2027.</p>
+                        <a href="https://wa.me/5563991078032?text=Ol%C3%A1!%20Sou%20da%20%C3%A1rea%20da%20sa%C3%BAde%2Fprofiss%C3%A3o%20regulamentada%20e%20quero%20entender%20como%20a%20Reforma%20de%202027%20muda%20meu%20imposto." target="_blank" rel="noopener" class="btn btn-secondary" style="width: 100%; justify-content: center;"><i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="profile-section" id="perfil">
             <div class="container">
                 <div class="section-head reveal">
@@ -1530,6 +1681,7 @@
                     <p class="section-sub">Escolha seu perfil e veja como a Solari pode ajudar especificamente o seu negócio.</p>
                 </div>
                 <div class="profile-chips reveal" role="group" aria-label="Escolha seu perfil">
+                    <button type="button" class="profile-chip" data-perfil="saude"><i class="fa-solid fa-staff-snake" aria-hidden="true"></i> Saúde ou profissão regulamentada</button>
                     <button type="button" class="profile-chip" data-perfil="mei"><i class="fas fa-user" aria-hidden="true"></i> Sou MEI</button>
                     <button type="button" class="profile-chip" data-perfil="micro"><i class="fas fa-store" aria-hidden="true"></i> Simples Nacional / microempresa</button>
                     <button type="button" class="profile-chip" data-perfil="servico"><i class="fas fa-briefcase" aria-hidden="true"></i> Presto serviços</button>
@@ -1649,12 +1801,17 @@
                 <div class="section-head reveal">
                     <span class="eyebrow">Segmentos</span>
                     <h2 class="section-title">Estratégia para diferentes tipos de negócios.</h2>
+                    <p class="section-sub">Temos profundidade em saúde e profissões regulamentadas — e continuamos atendendo todos os outros segmentos com a mesma dedicação.</p>
                 </div>
                 <div class="segments-grid reveal">
-                    <div class="segment-card"><i class="fas fa-user-doctor" aria-hidden="true"></i> Médicos</div>
+                    <a href="/saude-profissoes-regulamentadas.html" class="segment-card"><i class="fas fa-user-doctor" aria-hidden="true"></i> Saúde (médicos, dentistas, psicólogos...)</a>
+                    <a href="/saude-profissoes-regulamentadas.html" class="segment-card"><i class="fas fa-scale-balanced" aria-hidden="true"></i> Advocacia</a>
+                    <a href="/saude-profissoes-regulamentadas.html" class="segment-card"><i class="fas fa-drafting-compass" aria-hidden="true"></i> Engenharia &amp; Arquitetura</a>
+                    <a href="/saude-profissoes-regulamentadas.html" class="segment-card"><i class="fas fa-calculator" aria-hidden="true"></i> Contabilidade &amp; Consultoria</a>
+                    <a href="/saude-profissoes-regulamentadas.html" class="segment-card"><i class="fas fa-paw" aria-hidden="true"></i> Veterinária</a>
+                    <a href="/saude-profissoes-regulamentadas.html" class="segment-card"><i class="fas fa-staff-snake" aria-hidden="true"></i> Profissões regulamentadas (ver todas)</a>
                     <div class="segment-card"><i class="fas fa-seedling" aria-hidden="true"></i> Agro</div>
-                    <div class="segment-card"><i class="fas fa-store" aria-hidden="true"></i> Comércio</div>
-                    <div class="segment-card"><i class="fas fa-truck" aria-hidden="true"></i> Distribuidoras</div>
+                    <div class="segment-card"><i class="fas fa-truck" aria-hidden="true"></i> Comércio &amp; Distribuição</div>
                     <div class="segment-card"><i class="fas fa-briefcase" aria-hidden="true"></i> Prestadores de serviços</div>
                     <div class="segment-card"><i class="fas fa-cart-shopping" aria-hidden="true"></i> E-commerce</div>
                     <div class="segment-card"><i class="fas fa-landmark" aria-hidden="true"></i> Holdings patrimoniais</div>
@@ -1809,6 +1966,7 @@
                     <h4>Navegação</h4>
                     <ul>
                         <li><a href="#servicos">Serviços</a></li>
+                        <li><a href="/saude-profissoes-regulamentadas.html">Saúde &amp; Profissões</a></li>
                         <li><a href="#diferencial">Soluções</a></li>
                         <li><a href="#ferramentas">Ferramentas</a></li>
                         <li><a href="#sobre">Sobre</a></li>
@@ -1859,6 +2017,12 @@
             });
 
             var PERFIS = {
+                saude: {
+                    icon: 'fa-staff-snake',
+                    title: 'Para saúde e profissões regulamentadas',
+                    body: 'Médicos, dentistas, psicólogos, advogados, engenheiros, contadores e outras profissões regulamentadas têm reduções específicas de CBS na Reforma (até 60% na saúde, 30% nas demais). Fazemos o diagnóstico do seu regime, da sua estrutura societária e das exigências legais para você aproveitar o benefício com segurança.',
+                    cta: 'Olá, sou da área da saúde/profissão regulamentada e quero entender como a Reforma de 2027 muda meu imposto.'
+                },
                 mei: {
                     icon: 'fa-user',
                     title: 'Para você que é MEI',
