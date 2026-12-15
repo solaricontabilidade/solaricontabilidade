@@ -677,6 +677,11 @@ select option{background:var(--bg2)}
     <input id="drawerSearch" type="text" placeholder="Buscar ferramenta..." autocomplete="off" oninput="onDrawerSearch(this.value)" onkeydown="onNavSearchKey(event,'drawer')">
   </div>
   <div id="drawerSearchEmpty" class="nav-search-empty" style="display:none">Nenhuma ferramenta encontrada</div>
+  <div class="mob-drawer-section">Simulação &amp; Consulta</div>
+  <button class="mob-drawer-btn" onclick="goMob('cnae-consulta',this)"><span>🔍</span> Consulta CNAE</button>
+  <button class="mob-drawer-btn" onclick="goMob('sim-presumido',this)"><span>📈</span> Simulador Presumido</button>
+  <button class="mob-drawer-btn" onclick="goMob('sim-simples',this)"><span>🟢</span> Simulador Simples</button>
+  <button class="mob-drawer-btn" onclick="goMob('rel-cliente',this)"><span>📋</span> Relatório Cliente</button>
   <div class="mob-drawer-section">Folha CLT</div>
   <button class="mob-drawer-btn" onclick="goMob('holerite',this)"><span>📋</span> Holerite CLT</button>
   <button class="mob-drawer-btn" onclick="goMob('rescisao',this)"><span>📄</span> Rescisão</button>
@@ -693,6 +698,10 @@ select option{background:var(--bg2)}
   <button class="mob-drawer-btn" onclick="goMob('rpa',this)"><span>🧾</span> RPA / Autônomo</button>
   <button class="mob-drawer-btn" onclick="goMob('aluguel',this)"><span>🏠</span> IR sobre Aluguel</button>
   <button class="mob-drawer-btn" onclick="goMob('mei',this)"><span>🏪</span> MEI</button>
+  <div class="mob-drawer-section">Referência Base Legal</div>
+  <button class="mob-drawer-btn" onclick="goMob('tabelas',this)"><span>📖</span> Tabelas 2026</button>
+  <button class="mob-drawer-btn" onclick="goMob('tabelas27',this)"><span>📘</span> Tabelas 2027</button>
+  <button class="mob-drawer-btn" onclick="goMob('reformatrib',this)"><span>⚖️</span> Reforma Tributária</button>
   <div class="mob-drawer-section">Regimes Tributários</div>
   <button class="mob-drawer-btn" onclick="goMob('presumido',this)"><span>📊</span> Lucro Presumido</button>
   <button class="mob-drawer-btn" onclick="goMob('real',this)"><span>📈</span> Lucro Real</button>
@@ -700,13 +709,6 @@ select option{background:var(--bg2)}
   <button class="mob-drawer-btn" onclick="goMob('fatorr',this)"><span>📐</span> Fator R Completo</button>
   <button class="mob-drawer-btn" onclick="goMob('irpfm',this)"><span>💰</span> IR Mínimo Dividendos</button>
   <button class="mob-drawer-btn" onclick="goMob('precificacao',this)"><span>🏷</span> Precificação</button>
-  <div class="mob-drawer-section">Referência Legal 2026</div>
-  <button class="mob-drawer-btn" onclick="goMob('tabelas',this)"><span>📖</span> Tabelas 2026</button>
-  <button class="mob-drawer-btn" onclick="goMob('reformatrib',this)"><span>⚖️</span> Reforma Tributária</button>
-  <div class="mob-drawer-section">Simulação &amp; Consulta</div>
-  <button class="mob-drawer-btn" onclick="goMob('cnae-consulta',this)"><span>🔍</span> Consulta CNAE</button>
-  <button class="mob-drawer-btn" onclick="goMob('sim-mensal',this)"><span>📅</span> Simulador Reforma + Simples</button>
-  <button class="mob-drawer-btn" onclick="goMob('rel-cliente',this)"><span>📋</span> Relatório Cliente</button>
   <div class="mob-drawer-section">Auditoria Fiscal</div>
   <button class="mob-drawer-btn" onclick="goMob('auditoria-nf',this)"><span>🔎</span> Verificar Nota Fiscal</button>
 </div>
@@ -739,7 +741,7 @@ select option{background:var(--bg2)}
     <div class="brand-mark" aria-hidden="true">S</div>
     <div>
     <h1 class="brand-serif">Solari <span>Contabilidade</span></h1>
-    <p>FERRAMENTAS GRATUITAS <span class="hchip">v1.12</span> <span class="hchip hchip-g">BASE LEGAL 2026</span> <span id="mob-panel-title" style="display:none"></span></p>
+    <p>FERRAMENTAS GRATUITAS <span class="hchip">v1.13</span> <span class="hchip hchip-g">BASE LEGAL 2026/2027</span> <span id="mob-panel-title" style="display:none"></span></p>
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:12px">
@@ -764,6 +766,11 @@ select option{background:var(--bg2)}
   </div>
   <div id="navSearchEmpty" class="nav-search-empty" style="display:none">Nenhuma ferramenta encontrada</div>
   <button class="nav-btn active" onclick="goHome()">🏠 Início</button>
+  <div class="sidebar-section">Simulação &amp; Consulta</div>
+  <button class="nav-btn" onclick="go('cnae-consulta',this)">🔍 Consulta CNAE</button>
+  <button class="nav-btn" onclick="go('sim-presumido',this)">📈 Simulador Presumido</button>
+  <button class="nav-btn" onclick="go('sim-simples',this)">🟢 Simulador Simples</button>
+  <button class="nav-btn" onclick="go('rel-cliente',this)">📋 Relatório Cliente</button>
   <div class="sidebar-section">Folha CLT</div>
   <button class="nav-btn" onclick="go('holerite',this)">📋 Holerite CLT</button>
   <button class="nav-btn" onclick="go('rescisao',this)">📄 Rescisão</button>
@@ -780,6 +787,10 @@ select option{background:var(--bg2)}
   <button class="nav-btn" onclick="go('rpa',this)">🧾 RPA / Autônomo</button>
   <button class="nav-btn" onclick="go('aluguel',this)">🏠 IR sobre Aluguel</button>
   <button class="nav-btn" onclick="go('mei',this)">🏪 MEI — IR & DIRPF</button>
+  <div class="sidebar-section">Referência Base Legal</div>
+  <button class="nav-btn" onclick="go('tabelas',this)">📖 Tabelas 2026</button>
+  <button class="nav-btn" onclick="go('tabelas27',this)">📘 Tabelas 2027</button>
+  <button class="nav-btn" onclick="go('reformatrib',this)">⚖️ Reforma Tributária</button>
   <div class="sidebar-section">Regimes Tributários</div>
   <button class="nav-btn" onclick="go('presumido',this)">📊 Lucro Presumido</button>
   <button class="nav-btn" onclick="go('real',this)">📈 Lucro Real</button>
@@ -787,13 +798,6 @@ select option{background:var(--bg2)}
   <button class="nav-btn" onclick="go('fatorr',this)">📐 Fator R Completo</button>
   <button class="nav-btn" onclick="go('irpfm',this)">💰 IR Mínimo Dividendos</button>
   <button class="nav-btn" onclick="go('precificacao',this)">🏷 Precificação</button>
-  <div class="sidebar-section">Referência Legal 2026</div>
-  <button class="nav-btn" onclick="go('tabelas',this)">📖 Tabelas 2026</button>
-  <button class="nav-btn" onclick="go('reformatrib',this)">⚖️ Reforma Tributária</button>
-  <div class="sidebar-section">Simulação &amp; Consulta</div>
-  <button class="nav-btn" onclick="go('cnae-consulta',this)">🔍 Consulta CNAE</button>
-  <button class="nav-btn" onclick="go('sim-mensal',this)">📅 Simulador Reforma + Simples</button>
-  <button class="nav-btn" onclick="go('rel-cliente',this)">📋 Relatório Cliente</button>
   <div class="sidebar-section">Auditoria Fiscal</div>
   <button class="nav-btn" onclick="go('auditoria-nf',this)">🔎 Verificar Nota Fiscal</button>
 </nav>
@@ -812,6 +816,15 @@ select option{background:var(--bg2)}
     <div class="recentes-tiles"></div>
   </div>
   <div class="home-sectors">
+    <div class="home-sector">
+      <div class="home-sector-title">🧭 Simulação &amp; Consulta</div>
+      <div class="home-tiles">
+        <button class="home-tile" onclick="goMob('cnae-consulta')"><span class="home-tile-ic">🔍</span>Consulta CNAE</button>
+        <button class="home-tile" onclick="goMob('sim-presumido')"><span class="home-tile-ic">📈</span>Simulador Presumido</button>
+        <button class="home-tile" onclick="goMob('sim-simples')"><span class="home-tile-ic">🟢</span>Simulador Simples</button>
+        <button class="home-tile" onclick="goMob('rel-cliente')"><span class="home-tile-ic">📋</span>Relatório Cliente</button>
+      </div>
+    </div>
     <div class="home-sector">
       <div class="home-sector-title">📁 Folha CLT</div>
       <div class="home-tiles">
@@ -837,6 +850,14 @@ select option{background:var(--bg2)}
       </div>
     </div>
     <div class="home-sector">
+      <div class="home-sector-title">📚 Referência Base Legal</div>
+      <div class="home-tiles">
+        <button class="home-tile" onclick="goMob('tabelas')"><span class="home-tile-ic">📖</span>Tabelas 2026</button>
+        <button class="home-tile" onclick="goMob('tabelas27')"><span class="home-tile-ic">📘</span>Tabelas 2027</button>
+        <button class="home-tile" onclick="goMob('reformatrib')"><span class="home-tile-ic">⚖️</span>Reforma Tributária</button>
+      </div>
+    </div>
+    <div class="home-sector">
       <div class="home-sector-title">🏛 Regimes Tributários</div>
       <div class="home-tiles">
         <button class="home-tile" onclick="goMob('presumido')"><span class="home-tile-ic">📊</span>Lucro Presumido</button>
@@ -845,21 +866,6 @@ select option{background:var(--bg2)}
         <button class="home-tile" onclick="goMob('fatorr')"><span class="home-tile-ic">📐</span>Fator R Completo</button>
         <button class="home-tile" onclick="goMob('irpfm')"><span class="home-tile-ic">💰</span>IR Mínimo Dividendos</button>
         <button class="home-tile" onclick="goMob('precificacao')"><span class="home-tile-ic">🏷</span>Precificação</button>
-      </div>
-    </div>
-    <div class="home-sector">
-      <div class="home-sector-title">📚 Referência Legal 2026</div>
-      <div class="home-tiles">
-        <button class="home-tile" onclick="goMob('tabelas')"><span class="home-tile-ic">📖</span>Tabelas 2026</button>
-        <button class="home-tile" onclick="goMob('reformatrib')"><span class="home-tile-ic">⚖️</span>Reforma Tributária</button>
-      </div>
-    </div>
-    <div class="home-sector">
-      <div class="home-sector-title">🧭 Simulação &amp; Consulta</div>
-      <div class="home-tiles">
-        <button class="home-tile" onclick="goMob('cnae-consulta')"><span class="home-tile-ic">🔍</span>Consulta CNAE</button>
-        <button class="home-tile" onclick="goMob('sim-mensal')"><span class="home-tile-ic">📅</span>Simulador Reforma + Simples</button>
-        <button class="home-tile" onclick="goMob('rel-cliente')"><span class="home-tile-ic">📋</span>Relatório Cliente</button>
       </div>
     </div>
     <div class="home-sector">
@@ -1617,6 +1623,104 @@ select option{background:var(--bg2)}
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════
+     16b. TABELAS VIGENTES 2027
+════════════════════════════════════════════════════════════ -->
+<div id="p-tabelas27" class="panel">
+<div class="panel-title">📘 Tabelas Vigentes 2027</div>
+<div class="wbox" style="margin-bottom:1rem">⚠️ <strong>Atenção — valores ainda não decretados:</strong> salário mínimo, teto do INSS, faixas do INSS e seguro-desemprego de 2027 dependem de decreto/portaria que normalmente só sai no fim de dezembro de 2026. Os valores abaixo marcados com <span class="tag a">projeção</span> são estimativas com base no INPC acumulado até novembro/2026 (~4,9%) e no ganho real de 2,5% (PIB 2025 revisado pelo IBGE) previstos na PLOA 2027 — confirme no Diário Oficial da União antes de usar em folha de pagamento. A CBS/IBS e a jornada de trabalho (EC 141/2026) já têm base legal definitiva para 2027.</div>
+<div class="g2">
+<div>
+  <p class="card-title" style="margin-bottom:.5rem">CBS / IBS — 2027 <span class="tag g">Base legal definitiva</span></p>
+  <div class="tref"><table>
+    <thead><tr><th>Tributo</th><th>Alíquota cobrada em 2027</th><th>Base legal</th></tr></thead>
+    <tbody>
+      <tr><td>CBS (substitui PIS/COFINS)</td><td class="aq">10,40%</td><td style="font-size:.68rem;color:var(--muted)">Resolução do Senado nº 61/2026 (DOU 11/12/2026) — referência 10,5%, redutor de 0,1 p.p.</td></tr>
+      <tr><td>IBS (substitui ICMS/ISS — fase-teste)</td><td class="aq">0,10%</td><td style="font-size:.68rem;color:var(--muted)">LC 214/2025 art. 344 — valor simbólico, sem efeito de caixa real em 2027/2028</td></tr>
+      <tr><td>Redução — profissões reguladas (art. 127)</td><td class="aq">7,28% (CBS)</td><td style="font-size:.68rem;color:var(--muted)">30% de redução sobre 10,4% — advogados, contadores, engenheiros etc.</td></tr>
+      <tr><td>Redução — saúde (art. 130)</td><td class="aq">4,16% (CBS)</td><td style="font-size:.68rem;color:var(--muted)">60% de redução sobre 10,4% — médicos, dentistas, psicólogos etc.</td></tr>
+      <tr><td>Simples Nacional e MEI</td><td class="aq">Isentos</td><td style="font-size:.68rem;color:var(--muted)">LC 214/2025 art. 348 — exceto quem optar pelo Regime Híbrido</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.68rem;color:var(--muted);margin-top:.4rem">Veja a simulação completa ano a ano em <strong>Simulador Presumido</strong>, <strong>Simulador Simples</strong> e <strong>Reforma Tributária</strong>.</p>
+
+  <p class="card-title" style="margin-bottom:.5rem;margin-top:1.1rem">IRRF — Tabela Progressiva Mensal 2027 <span class="tag b">Sem alteração</span></p>
+  <div class="ibox" style="margin-bottom:.5rem;font-size:.72rem">A Lei 15.270/2025 não prevê reajuste automático/indexação anual das faixas — os valores de 2027 são os mesmos de 2026 até que uma nova lei os atualize.</div>
+  <div class="tref"><table>
+    <thead><tr><th>Base de cálculo</th><th>Alíq.</th><th>Parcela a deduzir</th></tr></thead>
+    <tbody>
+      <tr><td>Até R$ 2.428,80</td><td class="aq">Isento</td><td class="dd">—</td></tr>
+      <tr><td>R$ 2.428,81 a R$ 2.826,65</td><td class="aq">7,5%</td><td class="dd">R$ 182,16</td></tr>
+      <tr><td>R$ 2.826,66 a R$ 3.751,05</td><td class="aq">15%</td><td class="dd">R$ 394,16</td></tr>
+      <tr><td>R$ 3.751,06 a R$ 4.664,68</td><td class="aq">22,5%</td><td class="dd">R$ 675,49</td></tr>
+      <tr><td>Acima de R$ 4.664,68</td><td class="aq">27,5%</td><td class="dd">R$ 908,73</td></tr>
+      <tr style="background:rgba(16,185,129,.07)"><td colspan="3" style="color:var(--success);font-size:.73rem;padding:.6rem .9rem;line-height:1.55"><strong>⚡ Redutor Lei 15.270/2025 (mantido em 2027):</strong><br>Base ≤ R$ 5.000,00 → IR = <strong>R$ 0,00</strong> (isento total).<br>Base R$ 5.000,01 a R$ 7.350,00 → Redutor = 978,62 − (0,133145 × base).<br>Base > R$ 7.350,00 → tabela progressiva normal, sem redutor.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="card-title" style="margin-bottom:.5rem;margin-top:1.1rem">Seguro Desemprego 2027 <span class="tag a">projeção</span></p>
+  <div class="tref"><table>
+    <thead><tr><th>Faixa salarial média (estimada)</th><th>Cálculo da parcela</th></tr></thead>
+    <tbody>
+      <tr><td>Até ≈ R$ 2.390,00</td><td class="aq">× 0,8 (80%)</td></tr>
+      <tr><td>≈ R$ 2.390,01 a R$ 3.984,00</td><td class="aq">≈ R$ 1.912,00 + 50% do excedente</td></tr>
+      <tr><td>Acima de ≈ R$ 3.984,00</td><td class="aq">≈ R$ 2.709,00 (teto estimado 2027)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.66rem;color:var(--muted);margin-top:.3rem">Estimativa com reajuste de ~7,6% sobre as faixas 2026, projetado a partir do INPC acumulado (nov/2026) usado na correção do salário mínimo. Confirme a Resolução CODEFAT de 2027 antes de usar.</p>
+</div>
+<div>
+  <p class="card-title" style="margin-bottom:.5rem">Salário Mínimo e Teto INSS 2027 <span class="tag a">projeção</span></p>
+  <div class="tref"><table>
+    <thead><tr><th>Item</th><th>Valor estimado</th></tr></thead>
+    <tbody>
+      <tr><td>Salário mínimo (PLOA 2027)</td><td class="aq">≈ R$ 1.741 a R$ 1.744</td></tr>
+      <tr><td>Teto INSS (projeção INPC)</td><td class="aq">≈ R$ 8.893,00</td></tr>
+      <tr><td>INSS máximo CLT (teto, estimado)</td><td class="aq">≈ R$ 1.037,00</td></tr>
+      <tr><td>Salário-família (estimado)</td><td class="aq">≈ R$ 72,70/filho</td></tr>
+      <tr><td>Limite DIRPF (projeção)</td><td class="aq">a confirmar pela RFB</td></tr>
+    </tbody>
+  </table></div>
+  <div class="wbox" style="margin-top:.5rem;font-size:.68rem">Projeção com base em INPC acumulado de ~4,9% (12 meses até nov/2026) + ganho real de 2,5% (política de valorização do salário mínimo, Lei 14.663/2023, sobre o PIB de 2025 revisado pelo IBGE). O decreto presidencial costuma sair entre 20 e 31/12 — volte aqui após a publicação para os valores definitivos.</div>
+
+  <p class="card-title" style="margin-bottom:.5rem;margin-top:1.1rem">INSS — Empregado CLT 2027 <span class="tag a">faixas ainda não publicadas</span></p>
+  <div class="ibox" style="font-size:.7rem">A Previdência ainda não publicou a Portaria Interministerial com as faixas de 2027. Como referência de planejamento, a tabela abaixo projeta as faixas de 2026 pelo mesmo índice do salário mínimo (~7,5%) — <strong>não use para fechar folha</strong> até a portaria oficial.</div>
+  <div class="tref"><table>
+    <thead><tr><th>Faixa salarial (projeção)</th><th>Alíquota</th></tr></thead>
+    <tbody>
+      <tr><td>Até ≈ R$ 1.743,00</td><td class="aq">7,5%</td></tr>
+      <tr><td>≈ R$ 1.743,01 a R$ 3.120,00</td><td class="aq">9,0%</td></tr>
+      <tr><td>≈ R$ 3.120,01 a R$ 4.681,00</td><td class="aq">12,0%</td></tr>
+      <tr><td>≈ R$ 4.681,01 a R$ 8.893,00</td><td class="aq">14,0%</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="card-title" style="margin-bottom:.5rem;margin-top:1.1rem">Simples Nacional — Faixas (Resumo) <span class="tag b">Sem alteração</span></p>
+  <div class="ibox" style="font-size:.7rem">As faixas de RBT12 e alíquotas nominais da LC 123/2006 não mudam por ano-calendário — seguem as mesmas de 2026. A novidade de 2027 é a opção pelo <strong>Regime Híbrido</strong> de IBS/CBS (veja o <strong>Simulador Simples</strong>).</div>
+  <div class="tref"><table>
+    <thead><tr><th>Faixa RBT12</th><th>An.I</th><th>An.III</th><th>An.V</th></tr></thead>
+    <tbody>
+      <tr><td>Até R$ 180k</td><td class="aq">4,00%</td><td class="aq">6,00%</td><td class="aq">15,50%</td></tr>
+      <tr><td>R$ 180k–360k</td><td class="aq">7,30%</td><td class="aq">11,20%</td><td class="aq">18,00%</td></tr>
+      <tr><td>R$ 360k–720k</td><td class="aq">9,50%</td><td class="aq">13,50%</td><td class="aq">19,50%</td></tr>
+      <tr><td>R$ 720k–1,8M</td><td class="aq">10,70%</td><td class="aq">16,00%</td><td class="aq">20,50%</td></tr>
+      <tr><td>R$ 1,8M–3,6M</td><td class="aq">14,30%</td><td class="aq">21,00%</td><td class="aq">23,00%</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="card-title" style="margin-bottom:.5rem;margin-top:1.1rem">Jornada de Trabalho em 2027 — EC 141/2026 <span class="tag g">Base legal definitiva</span></p>
+  <div class="tref"><table>
+    <thead><tr><th>Período em 2027</th><th>Jornada máx.</th><th>Repouso semanal</th></tr></thead>
+    <tbody>
+      <tr><td>01/01/2027 a 15/12/2027</td><td class="aq">42h/semana (210h/mês)</td><td class="aq">2 dias*</td></tr>
+      <tr><td>A partir de 16/12/2027</td><td class="aq">40h/semana (200h/mês) — regra plena</td><td class="aq">2 dias*</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ibox" style="margin-top:.5rem;font-size:.68rem">* Mesma regra de 2026: um dos 2 dias de repouso preferencialmente aos domingos (Portaria MTE nº 2.041/2026, art. 4º), sem redução salarial. A partir de 16/12/2027, a jornada de 40h/semana passa a valer em definitivo para a generalidade das categorias — confira sempre a convenção coletiva do cliente.</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
      17. PRECIFICAÇÃO DE PRODUTOS E SERVIÇOS
 ════════════════════════════════════════════════════════════ -->
 <div id="p-precificacao" class="panel">
@@ -2178,11 +2282,127 @@ select option{background:var(--bg2)}
 ════════════════════════════════════════════════════════════ -->
 
 <!-- ═══════════════════ SIMULADOR MENSAL ════════════════ -->
-<div id="p-sim-mensal" class="panel">
-<div class="panel-title">📅 Simulador Reforma Tributária &amp; Simples Nacional</div>
+<div id="p-sim-presumido" class="panel">
+<div class="panel-title">📈 Simulador Presumido — Reforma por Fora × por Dentro</div>
 <div>
-  <div class="section-head">🧩 Módulo 1 — Regime Único × Regime Híbrido do Simples Nacional (IBS/CBS)</div>
-  <div class="ibox">A Reforma Tributária (LC 214/2025 · Resolução CGSN 190/2026 e 194/2026) dá às empresas do Simples Nacional duas opções para IBS/CBS: o <strong>Regime Único</strong> — modelo padrão, automático, sem necessidade de optar — em que IBS e CBS continuam embutidos na alíquota do Anexo e recolhidos dentro do DAS; e o <strong>Regime Híbrido</strong> — opcional, formalizado nas janelas de opção do CGSN — em que IBS e CBS saem do DAS (que é recalculado com dedução da parcela correspondente) e passam a ser apurados separadamente pelas regras do <em>regime regular</em> (sistema não cumulativo, o mesmo usado por Lucro Presumido/Real), com direito a crédito integral das entradas e crédito integral repassado aos clientes PJ. <strong>Nenhuma opção é obrigatória</strong> — quem não optar permanece automaticamente no Regime Único. Informe os dados abaixo para comparar os dois modelos lado a lado.</div>
+  <div class="section-head">🧾 Diagnóstico de Elegibilidade à Redução de CBS</div>
+  <div class="ibox">Ferramenta própria da especialização da Solari: a partir da profissão/área, mostra a elegibilidade à redução de CBS (LC 214/2025 arts. 127 e 130), os códigos de NFS-e sugeridos (NBS, cClassTrib, cIndOp) e, a seguir, o repasse de preço necessário na transição da reforma — pensada para quem está ou pretende estar no <strong>Lucro Presumido</strong>.</div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-title">Dados da Atividade</div>
+    <div class="g3">
+      <div class="fg"><label>Área / Profissão</label>
+        <select id="pz-prof">
+          <optgroup label="Saúde (redução de até 60% — art. 130)">
+            <option value="medico">Medicina — consulta</option>
+            <option value="cirurgia">Medicina — cirurgia/procedimento</option>
+            <option value="dentista">Odontologia</option>
+            <option value="psicologo">Psicologia</option>
+            <option value="fisioterapia">Fisioterapia</option>
+            <option value="to">Terapia ocupacional</option>
+            <option value="fono">Fonoaudiologia</option>
+            <option value="nutricao">Nutrição</option>
+            <option value="enfermagem">Enfermagem</option>
+            <option value="laboratorio">Laboratório de análises clínicas</option>
+            <option value="imagem">Diagnóstico por imagem</option>
+            <option value="vacinacao">Vacinação</option>
+          </optgroup>
+          <optgroup label="Profissões regulamentadas (redução de até 30% — art. 127)">
+            <option value="advogado">Advocacia</option>
+            <option value="arquiteto">Arquitetura</option>
+            <option value="engenheiro">Engenharia / Agronomia</option>
+            <option value="contador">Contabilidade</option>
+            <option value="economista">Economia</option>
+            <option value="estatistico">Estatística</option>
+            <option value="servsocial">Serviço social</option>
+            <option value="bibliotecario">Biblioteconomia</option>
+            <option value="biologo">Biologia / Química</option>
+            <option value="tecnicoind">Técnico industrial</option>
+            <option value="relpublicas">Relações públicas</option>
+            <option value="museologo">Museologia</option>
+            <option value="veterinario">Veterinária (pets)</option>
+            <option value="administrador">Administração ⚠️</option>
+            <option value="edfisica">Educação física ⚠️</option>
+            <option value="ecodomestica">Economia doméstica ⚠️</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="fg"><label>Faturamento mensal médio (R$)</label>
+        <input id="pz-rec" class="money" placeholder="30.000,00" oninput="mm(this)"></div>
+      <div class="fg"><label>Local de atendimento</label>
+        <select id="pz-local">
+          <option value="estabelecimento">No próprio estabelecimento</option>
+          <option value="externo">Em hospital/empresa de terceiro ou domicílio do cliente</option>
+          <option value="distancia">A distância (telessaúde / consultoria remota)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-title" style="font-size:.8rem;margin-top:.9rem">Condições para a redução de CBS (arts. 127 e 130, LC 214/2025)</div>
+    <div class="g3">
+      <div class="checkbox-row" style="display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:400;line-height:1.4">
+        <input type="checkbox" id="pz-registro" checked style="width:auto;margin-top:2px">
+        <label for="pz-registro">Todos os sócios são habilitados/registrados no conselho da categoria</label>
+      </div>
+      <div class="checkbox-row" style="display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:400;line-height:1.4">
+        <input type="checkbox" id="pz-semPJ" checked style="width:auto;margin-top:2px">
+        <label for="pz-semPJ">Nenhum sócio é pessoa jurídica nem participa de outra empresa</label>
+      </div>
+      <div class="checkbox-row" style="display:flex;align-items:flex-start;gap:.5rem;font-size:.78rem;font-weight:400;line-height:1.4">
+        <input type="checkbox" id="pz-semMix" checked style="width:auto;margin-top:2px">
+        <label for="pz-semMix">A nota fiscal não mistura a atividade regulamentada com outra atividade</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-head">⚖️ Repasse de Preço — Por Dentro (hoje) × Por Fora (Reforma)</div>
+  <div class="ibox">Hoje, o PIS/COFINS cumulativo do Lucro Presumido e o ISS/ICMS são calculados <strong>"por dentro"</strong> — embutidos no preço de venda. A partir de 2027, a CBS e o IBS passam a ser calculados <strong>"por fora"</strong> — somados ao preço líquido, com crédito integral para quem vende para empresas (B2B), que não têm alteração real de custo. Informe os dados abaixo para ver o reajuste necessário para manter a mesma margem.</div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-title">Preço e Carga Tributária Atual</div>
+    <div class="g3">
+      <div class="fg"><label>Preço de venda / faturamento de referência (R$)</label>
+        <input id="pz-preco" class="money" placeholder="usa o faturamento informado acima" oninput="mm(this)"></div>
+      <div class="fg"><label>Tipo de atividade</label>
+        <select id="pz-tipo" onchange="togglePZTipo()">
+          <option value="servico" selected>Serviço (ISS)</option>
+          <option value="comercio">Comércio/Indústria (ICMS)</option>
+        </select>
+      </div>
+      <div class="fg"><label id="pz-aliq-label">Alíquota de ISS do município (%)</label>
+        <input id="pz-aliq" type="number" value="5" min="0" max="100" step="0.01"></div>
+    </div>
+    <div class="g3">
+      <div class="fg"><label>% das vendas para empresas/convênios (B2B, com crédito)</label>
+        <input id="pz-b2b" type="number" min="0" max="100" step="5" value="30"></div>
+      <div class="fg"><label>Ano de referência da simulação</label>
+        <select id="pz-ano">
+          <option value="2027" selected>2027/2028 — CBS 10,4% cobrada</option>
+          <option value="2029">2029 — IBS a 10%</option>
+          <option value="2030">2030 — IBS a 20%</option>
+          <option value="2031">2031 — IBS a 30%</option>
+          <option value="2032">2032 — IBS a 40%</option>
+          <option value="2033">2033 — sistema pleno</option>
+        </select>
+      </div>
+    </div>
+    <div class="ibox" style="font-size:.7rem">PIS/COFINS cumulativo do Lucro Presumido: 3,65% (0,65% + 3%) — somado automaticamente à alíquota de ISS/ICMS informada acima para compor a carga "por dentro" de hoje. A redução de CBS do diagnóstico acima (quando elegível) já é aplicada aqui; o IBS segue a alíquota de referência do ano escolhido, ainda sem redução própria definida pelo Comitê Gestor do IBS.</div>
+    <button class="btn" onclick="gerarSimuladorPresumido()">Gerar Diagnóstico e Repasse de Preço</button>
+  </div>
+
+  <div id="pz-result"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SIMULADOR SIMPLES NACIONAL
+════════════════════════════════════════════════════════════ -->
+<div id="p-sim-simples" class="panel">
+<div class="panel-title">🟢 Simulador Simples Nacional — Reforma, Fator R e Especialização</div>
+<div>
+  <div class="section-head">🧩 Módulo 1 — Regime Único (por dentro) × Regime Híbrido (por fora) do Simples Nacional</div>
+  <div class="ibox">A Reforma Tributária (LC 214/2025 · Resolução CGSN 190/2026 e 194/2026) dá às empresas do Simples Nacional duas opções para IBS/CBS: o <strong>Regime Único</strong> — modelo padrão, automático, sem necessidade de optar, equivalente ao cálculo "por dentro" — em que IBS e CBS continuam embutidos na alíquota do Anexo e recolhidos dentro do DAS; e o <strong>Regime Híbrido</strong> — opcional, formalizado nas janelas de opção do CGSN, equivalente ao cálculo "por fora" — em que IBS e CBS saem do DAS (que é recalculado com dedução da parcela correspondente) e passam a ser apurados separadamente pelas regras do <em>regime regular</em> (sistema não cumulativo, o mesmo usado por Lucro Presumido/Real), com direito a crédito integral das entradas e crédito integral repassado aos clientes PJ. <strong>Nenhuma opção é obrigatória</strong> — quem não optar permanece automaticamente no Regime Único. Informe os dados abaixo para comparar os dois modelos lado a lado.</div>
   <div id="simh-prazo"></div>
 
   <div class="card" style="margin-bottom:1.5rem">
@@ -3266,6 +3486,118 @@ function gerarDiagnosticoEspecializacao(){
     regimeHtml += `<div class="wbox">⚠️ Atuando como pessoa física (autônomo/RPA), não há CNPJ para aplicar a redução de CBS/IBS da Reforma — ela é um benefício da pessoa jurídica. Avalie com a Solari se vale a pena abrir CNPJ para capturar a redução de ${reducaoPct}%.</div>`;
   }
   document.getElementById('esp-regime-result').innerHTML = regimeHtml;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SIMULADOR PRESUMIDO — Diagnóstico de Especialização + Repasse por Fora x Por Dentro
+// ═══════════════════════════════════════════════════════════════════════════
+const PIS_COFINS_PRESUMIDO = 0.0365; // 0,65% (PIS) + 3% (COFINS) cumulativo — Lei 9.718/1998
+
+function togglePZTipo(){
+  const tipo = document.getElementById('pz-tipo').value;
+  document.getElementById('pz-aliq-label').textContent = tipo==='servico' ? 'Alíquota de ISS do município (%)' : 'Alíquota de ICMS do estado (%)';
+  document.getElementById('pz-aliq').value = tipo==='servico' ? 5 : 18;
+}
+
+function gerarSimuladorPresumido(){
+  const profKey = document.getElementById('pz-prof').value;
+  const d = ESP_DATA[profKey];
+  const rec = pm(document.getElementById('pz-rec').value);
+  const local = document.getElementById('pz-local').value;
+  const temRegistro = document.getElementById('pz-registro').checked;
+  const semPJ = document.getElementById('pz-semPJ').checked;
+  const semMix = document.getElementById('pz-semMix').checked;
+  const preco = pm(document.getElementById('pz-preco').value) || rec;
+  const tipo = document.getElementById('pz-tipo').value;
+  const aliqAtualPct = +document.getElementById('pz-aliq').value || 0;
+  const b2b = Math.max(0,Math.min(100,+document.getElementById('pz-b2b').value||0));
+  const ano = +document.getElementById('pz-ano').value;
+
+  if(!rec && !preco){ alert('Informe o faturamento mensal ou o preço de venda de referência.'); return; }
+
+  const out = document.getElementById('pz-result');
+
+  if(d.excecao){
+    out.innerHTML = `<div class="wbox">⚠️ <strong>${d.label} é uma exceção na tabela oficial:</strong> ${d.excecao}</div>`;
+    return;
+  }
+
+  const cClassTrib = d.grupo==='saude' ? '200029' : '200052';
+  const reducaoPct = d.grupo==='saude' ? 60 : 30;
+  const art = d.grupo==='saude' ? 'art. 130' : 'art. 127';
+  const elegivel = temRegistro && semPJ && semMix;
+
+  let cIndOp, cIndOpNota='';
+  if(d.grupo==='saude'){
+    cIndOp = local==='estabelecimento' ? '030101' : local==='externo' ? '030102' : '100301';
+    cIndOpNota = local==='distancia' ? ' (telessaúde — só onde a tabela do Anexo VIII permite para esta atividade; confirme antes de emitir)' : '';
+  } else if(d.cIndOpVet){
+    cIndOp = local==='externo' ? '050102' : '050101';
+    if(local==='distancia') cIndOpNota = ' (atendimento a distância não previsto para veterinária na tabela — use 050101 e confirme com a Solari)';
+  } else {
+    cIndOp = '100301';
+    cIndOpNota = ' (não varia pelo local de atendimento para esta profissão)';
+  }
+
+  const fase = getFaseReforma(ano);
+  const aliqCbsCheia = fase.cbs;
+  const aliqIbs = fase.ibs;
+  const aliqCbsEfetiva = elegivel ? aliqCbsCheia*(1-reducaoPct/100) : aliqCbsCheia;
+  const aliqReformaCheia = aliqCbsCheia+aliqIbs;
+  const aliqReformaEfetiva = aliqCbsEfetiva+aliqIbs;
+  const economiaMensalCBS = rec*(aliqCbsCheia-aliqCbsEfetiva);
+
+  let html = '';
+  if(elegivel){
+    html += `<div class="sbox">✅ <strong>Elegível à redução de ${reducaoPct}% na CBS (${art}, LC 214/2025):</strong> ${d.label} reduz a CBS de ${pct(aliqCbsCheia)} para <strong>${pct(aliqCbsEfetiva)}</strong>, desde que a composição societária e a nota fiscal se mantenham como informado acima. O IBS segue a alíquota de referência (ainda sem redução própria definida pelo Comitê Gestor do IBS).</div>`;
+  } else {
+    const motivos=[];
+    if(!temRegistro) motivos.push('nem todos os sócios são habilitados/registrados no conselho');
+    if(!semPJ) motivos.push('há sócio pessoa jurídica ou participação em outra empresa');
+    if(!semMix) motivos.push('a nota mistura a atividade regulamentada com outra atividade');
+    html += `<div class="ebox">❌ <strong>Não elegível à redução de ${reducaoPct}% (${art}):</strong> ${motivos.join('; ')}. Enquanto isso não for corrigido, a CBS é cobrada cheia, em <strong>${pct(aliqCbsCheia)}</strong>.</div>`;
+  }
+
+  let rows = hSec(`Códigos sugeridos para NFS-e — ${d.label}`);
+  rows += hRow('cTribNac (item LC 116)','código de tributação nacional',d.cTribNac,'n');
+  rows += hRow('NBS','Nomenclatura Brasileira de Serviços',d.nbs,'n');
+  rows += hRow('cClassTrib','classificação tributária',cClassTrib+` (${d.grupo==='saude'?'saúde':'profissões'})`,'n');
+  rows += hRow('cIndOp','código do indicador de operação'+cIndOpNota,cIndOp,'n');
+  rows += hRow('CNAE sugerido', d.cnae?'confirme no cartão CNPJ':'sem código confiável aqui', d.cnae||'Consulte a Solari para confirmar o CNAE ideal', d.cnae?'n':'p');
+  rows += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">O emissor recusa conjunto cTribNac/NBS/cClassTrib/cIndOp fora do Anexo VIII do Portal Nacional da NFS-e (v1.02.00, 26/10/2026). Confirme a combinação exata da sua atividade antes de parametrizar o sistema de emissão.</span></div>`;
+
+  // ── Repasse de preço: por dentro (hoje) × por fora (reforma) ──
+  const aliqAtualTotal = PIS_COFINS_PRESUMIDO + aliqAtualPct/100;
+  const baseB2C = preco*(1-b2b/100);
+  const baseB2B = preco*(b2b/100);
+  const netAtualB2C = baseB2C*(1-aliqAtualTotal);
+  const netReformaB2C_semReajuste = baseB2C*(1-aliqReformaEfetiva);
+  const impactoB2C = netReformaB2C_semReajuste-netAtualB2C;
+  const precoAjustadoB2C = netAtualB2C*(1+aliqReformaEfetiva);
+  const reajustePctB2C = baseB2C>0 ? (precoAjustadoB2C/baseB2C-1)*100 : 0;
+  const ganhoB2B = baseB2B*aliqAtualTotal; // antigo tributo cumulativo embutido deixa de corroer a margem — vira pass-through com crédito
+  const impactoTotalSemReajuste = impactoB2C+ganhoB2B;
+
+  let rowsPreco = hSec(`Hoje — "por dentro" (PIS/COFINS 3,65% + ${tipo==='servico'?'ISS':'ICMS'} ${aliqAtualPct.toFixed(2)}% = ${pct(aliqAtualTotal)})`);
+  rowsPreco += hRow('Preço de venda / faturamento de referência','',fmt(preco),'n');
+  rowsPreco += hRow('Tributo embutido hoje','calculado por dentro, sobre o preço final',fmt(preco-preco*(1-aliqAtualTotal)),'m');
+  rowsPreco += hRow('Valor líquido retido hoje (100% da base)','',fmt(preco*(1-aliqAtualTotal)),'p');
+  rowsPreco += hSec(`Com a Reforma — "por fora" (CBS ${pct(aliqCbsEfetiva)} + IBS ${pct(aliqIbs)} = ${pct(aliqReformaEfetiva)} em ${ano})`);
+  rowsPreco += hRow(`Parcela B2C (${(100-b2b).toFixed(0)}% do faturamento) — sem crédito`,'preço necessário para manter a mesma margem líquida',fmt(precoAjustadoB2C)+` (${reajustePctB2C>=0?'+':''}${reajustePctB2C.toFixed(2)}%)`,reajustePctB2C>=0?'m':'p');
+  rowsPreco += hRow('Se o preço da parcela B2C NÃO for reajustado', impactoB2C>=0?'a margem melhora':'a margem piora', `${impactoB2C>=0?'+':''}${fmt(impactoB2C)}/mês`, impactoB2C>=0?'p':'m');
+  rowsPreco += hRow(`Parcela B2B (${b2b.toFixed(0)}%) — crédito integral`,'cliente recupera 100% do CBS/IBS; tributo cumulativo de hoje some da margem',`+${fmt(ganhoB2B)}/mês`,'p');
+  rowsPreco += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">"Por dentro" = tributo calculado como percentual do próprio preço final (modelo PIS/COFINS/ISS/ICMS de hoje). "Por fora" = tributo somado ao valor líquido, destacado separadamente na nota (modelo CBS/IBS da reforma) — para o comprador PJ, é só um destaque: ele recupera o crédito e seu custo real não muda. Simulação de referência; não substitui o cálculo completo de precificação (use o painel <strong>Precificação</strong> para o preço mínimo por custo e markup).</span></div>`;
+
+  html += `<div id="pz-metrics" class="metrics-row" style="margin:1rem 0"></div><div id="pz-result-codigos"></div><div id="pz-result-preco"></div>`;
+  out.innerHTML = html;
+  showMetrics('pz-metrics',[
+    ['CBS cheia', pct(aliqCbsCheia), 'var(--muted)'],
+    ['CBS efetiva', pct(aliqCbsEfetiva), elegivel?'var(--success)':'var(--danger)'],
+    ['Economia mensal estimada (CBS)', fmt(economiaMensalCBS), 'var(--accent2)'],
+    ['Impacto combinado s/ reajuste', (impactoTotalSemReajuste>=0?'+':'')+fmt(impactoTotalSemReajuste)+'/mês', impactoTotalSemReajuste>=0?'var(--success)':'var(--danger)'],
+  ]);
+  hole('pz-result-codigos', rows, '', 'Enquadramento na NFS-e 2027', d.label);
+  hole('pz-result-preco', rowsPreco, hTot(`Alíquota efetiva da reforma em ${ano}`,pct(aliqReformaEfetiva),'warn'), 'Repasse de Preço — Por Dentro × Por Fora', `Lucro Presumido · ${ano}`);
 }
 
 function switchTab(id,el){
@@ -4741,7 +5073,7 @@ function calcPrecificacao(){
 // MOBILE — Drawer + Bottom Nav
 // ═══════════════════════════════════════════════════════════════════════════
 
-const PANEL_NAMES={'holerite': '• Holerite CLT', 'rescisao': '• Rescisão', 'ferias': '• Férias', '13sal': '• 13º Salário', 'aviso': '• Aviso Prévio', 'horas': '• Horas Extras', 'jornada': '• Jornada Noturna', 'intermitente': '• Intermitente', 'seguro': '• Seg. Desemprego', 'custo': '• Custo Empregado', 'prolabore': '• Pró-Labore', 'rpa': '• RPA', 'aluguel': '• IR Aluguel', 'mei': '• MEI', 'presumido': '• L. Presumido', 'real': '• L. Real', 'simples': '• Simples Nacional', 'fatorr': '• Fator R', 'irpfm': '• IR Dividendos', 'precificacao': '• Precificação', 'tabelas': '• Tabelas 2026', 'reformatrib': '• Reforma Trib.','cnae-consulta':'• Consulta CNAE','sim-mensal':'• Sim. Fator R','rel-cliente':'• Rel. Cliente','auditoria-nf':'• Auditoria NF'};
+const PANEL_NAMES={'holerite': '• Holerite CLT', 'rescisao': '• Rescisão', 'ferias': '• Férias', '13sal': '• 13º Salário', 'aviso': '• Aviso Prévio', 'horas': '• Horas Extras', 'jornada': '• Jornada Noturna', 'intermitente': '• Intermitente', 'seguro': '• Seg. Desemprego', 'custo': '• Custo Empregado', 'prolabore': '• Pró-Labore', 'rpa': '• RPA', 'aluguel': '• IR Aluguel', 'mei': '• MEI', 'presumido': '• L. Presumido', 'real': '• L. Real', 'simples': '• Simples Nacional', 'fatorr': '• Fator R', 'irpfm': '• IR Dividendos', 'precificacao': '• Precificação', 'tabelas': '• Tabelas 2026', 'tabelas27': '• Tabelas 2027', 'reformatrib': '• Reforma Trib.','cnae-consulta':'• Consulta CNAE','sim-presumido':'• Sim. Presumido','sim-simples':'• Sim. Simples','rel-cliente':'• Rel. Cliente','auditoria-nf':'• Auditoria NF'};
 // IDs que têm atalho direto na bottom nav
 const MOB_NAV_IDS = ['holerite','rescisao','prolabore','simples','tabelas'];
 
