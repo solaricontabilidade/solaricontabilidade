@@ -1400,11 +1400,11 @@ select option{background:var(--bg2)}
      13. LUCRO PRESUMIDO
 ════════════════════════════════════════════════════════════ -->
 <div id="p-presumido" class="panel">
-<div class="panel-title">📊 Lucro Presumido 2026 — Apuração Trimestral</div>
+<div class="panel-title">📊 Lucro Presumido 2027 — Apuração Trimestral</div>
 <div class="g2">
 <div class="card">
   <div class="card-title">Receitas do Trimestre</div>
-  <div class="ibox">LC 224/2025 em vigor. Presunção IRPJ: 8% (comércio/indústria), 32% (serviços). CSLL: 12% (comércio), 32% (serviços).</div>
+  <div class="ibox">Presunção IRPJ: 8% (comércio/indústria), 32% (serviços). CSLL: 12% (comércio), 32% (serviços). A partir de 01/01/2027, PIS e COFINS são extintos e substituídos pela CBS (LC 214/2025) — alíquota padrão de 10,4% em 2027/2028 já aplicada abaixo.</div>
   <div class="fg"><label>Trimestre</label>
     <select id="lp-trim"><option value="1">1º Trimestre</option><option value="2">2º Trimestre</option><option value="3">3º Trimestre</option><option value="4">4º Trimestre</option></select>
   </div>
@@ -1424,11 +1424,11 @@ select option{background:var(--bg2)}
      14-B. LUCRO REAL
 ════════════════════════════════════════════════════════════ -->
 <div id="p-real" class="panel">
-<div class="panel-title">📈 Lucro Real 2026 — Apuração Trimestral ou Anual</div>
+<div class="panel-title">📈 Lucro Real 2027 — Apuração Trimestral ou Anual</div>
 <div class="g2">
 <div class="card">
   <div class="card-title">Tipo de Apuração</div>
-  <div class="ibox">Lucro Real é obrigatório para empresas com receita bruta anual superior a R$ 78 milhões, instituições financeiras e atividades específicas (Lei 9.718/98 art.14). Base: RIR/2018 arts. 247-293. PIS/COFINS não cumulativos (Lei 10.637/2002 e 10.833/2003).</div>
+  <div class="ibox">Lucro Real é obrigatório para empresas com receita bruta anual superior a R$ 78 milhões, instituições financeiras e atividades específicas (Lei 9.718/98 art.14). Base: RIR/2018 arts. 247-293. A partir de 01/01/2027, PIS e COFINS são extintos e substituídos pela CBS não cumulativa (LC 214/2025), com crédito amplo sobre insumos.</div>
   <div class="radio-group" id="lr-modo-grp">
     <div class="radio-btn sel" onclick="selLRModo('trim',this)">Trimestral</div>
     <div class="radio-btn" onclick="selLRModo('anual',this)">Estimativa Mensal (Anual)</div>
@@ -1459,7 +1459,7 @@ select option{background:var(--bg2)}
   <div class="fg"><label>(-) Exclusões do Lucro Real (R$)</label><input id="lr-excl" class="money" value="0,00" oninput="mm(this)" title="Dividendos recebidos de PJ tributada, equivalência patrimonial positiva, etc."></div>
   <div class="fg"><label>Prejuízo fiscal a compensar (máx 30% — LALUR) (R$)</label><input id="lr-prej" class="money" value="0,00" oninput="mm(this)" title="Compensação limitada a 30% do Lucro Real ajustado (Lei 8.981/95 art.42)"></div>
   <div class="divider"></div>
-  <div class="card-title">Créditos de PIS/COFINS Não Cumulativos</div>
+  <div class="card-title">Créditos de CBS Não Cumulativa</div>
   <div class="fg"><label>Compras de mercadorias p/ revenda / insumos (R$)</label><input id="lr-cmp" class="money" value="0,00" oninput="mm(this)"></div>
   <div class="fg"><label>Energia elétrica (R$)</label><input id="lr-ener" class="money" value="0,00" oninput="mm(this)"></div>
   <div class="fg"><label>Aluguéis de imóveis e máquinas (R$)</label><input id="lr-alug" class="money" value="0,00" oninput="mm(this)"></div>
@@ -3382,7 +3382,7 @@ function gerarDiagnosticoEspecializacao(){
     if(ehSimples){
       rowsResumo += hRow(`DAS — Simples Nacional, Anexo ${anexoRec||'(informe a folha)'}`,'inclui CPP patronal',anexoRec?fmt(dasRec):'—',anexoRec?'m':'n');
     } else {
-      rowsResumo += `<div class="hole-row"><span class="d" style="font-size:.76rem">Impostos PJ (IRPJ/CSLL/PIS/COFINS/ISS)</span><span class="v" style="font-size:.76rem;color:var(--muted)">use a calculadora de ${regime==='presumido'?'Lucro Presumido':'Lucro Real'} acima</span></div>`;
+      rowsResumo += `<div class="hole-row"><span class="d" style="font-size:.76rem">Impostos PJ (IRPJ/CSLL/CBS/ISS)</span><span class="v" style="font-size:.76rem;color:var(--muted)">use a calculadora de ${regime==='presumido'?'Lucro Presumido':'Lucro Real'} acima</span></div>`;
     }
     if(pl>0){
       rowsResumo += hSec(`Pró-Labore do Sócio — ${fmt(pl)}/mês`);
@@ -4541,12 +4541,11 @@ function calcPresumido(){
   const baseCSLL=presCSLL_vend+presCSLL_serv+presCSLL_loc+(out*0.32);
   const csll=baseCSLL*0.09;
 
-  // ── PIS / COFINS (regime cumulativo — LP) ─────────────────────────────────
-  // PIS: 0,65% | COFINS: 3% sobre receita bruta (Lei 9.718/98)
-  const pis=totalRec*0.0065;
-  const cofins=totalRec*0.03;
+  // ── CBS (substitui PIS/COFINS a partir de 01/01/2027 — LC 214/2025) ──────
+  // Alíquota padrão cobrada em 2027/2028: 10,4% (Resolução do Senado nº 61/2026)
+  const cbs=totalRec*CBS_CHARGED_2027_2028;
 
-  const totalImposto=irpjTotal+csll+pis+cofins;
+  const totalImposto=irpjTotal+csll+cbs;
   const cargaEfet=((totalImposto/totalRec)*100).toFixed(2);
 
   let rows=hSec(`Receitas — ${trim}º Trimestre`);
@@ -4568,15 +4567,14 @@ function calcPresumido(){
   if(loc>0)rows+=hRow('Base CSLL — locação (32%)',`${fmt(loc)} × 32%`,fmt(presCSLL_loc),'n');
   rows+=hRow('Base de cálculo CSLL','',fmt(baseCSLL),'n');
   rows+=hRow('CSLL — 9%','',fmt(csll),'m');
-  rows+=hSec('PIS / COFINS — Regime Cumulativo (Lei 9.718/98)');
-  rows+=hRow('PIS (0,65% sobre receita bruta)','',fmt(pis),'m');
-  rows+=hRow('COFINS (3% sobre receita bruta)','',fmt(cofins),'m');
+  rows+=hSec('CBS — Contribuição sobre Bens e Serviços (LC 214/2025)');
+  rows+=hRow(`CBS (${pct(CBS_CHARGED_2027_2028)} sobre receita bruta)`,'substitui PIS/COFINS desde 01/01/2027',fmt(cbs),'m');
   rows+=hSec('Resumo');
   rows+=hRow('IRPJ + Adicional','',fmt(irpjTotal),'m');
   rows+=hRow('CSLL','',fmt(csll),'m');
-  rows+=hRow('PIS + COFINS','',fmt(pis+cofins),'m');
+  rows+=hRow('CBS','',fmt(cbs),'m');
   const tots=hTot(`Total impostos trimestrais (carga efetiva ${cargaEfet}%)`,fmt(totalImposto),'ded');
-  hole('lp-result',rows,tots,`Lucro Presumido — ${trim}º Trim`,`RIR/2018 · IN 1.700/2017 · ${getComp()}`);
+  hole('lp-result',rows,tots,`Lucro Presumido — ${trim}º Trim`,`RIR/2018 · IN 1.700/2017 · LC 214/2025 · ${getComp()}`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -4813,18 +4811,15 @@ function calcLucroReal(){
   // Empresas financeiras: 15% — mantemos 9% para empresas em geral
   const csll=lucroReal*0.09;
 
-  // ── PIS / COFINS não cumulativos (Lei 10.637/2002 e 10.833/2003) ─────────
-  // PIS: 1,65% | COFINS: 7,60% sobre receita bruta
+  // ── CBS não cumulativa (substitui PIS/COFINS desde 01/01/2027 — LC 214/2025) ─
+  // Alíquota padrão cobrada em 2027/2028: 10,4% sobre receita bruta, com crédito amplo
   // Créditos: insumos, energia, aluguéis, depreciação, etc.
-  const pisBruto=rec*0.0165;
-  const cofinsBruto=rec*0.076;
+  const cbsBruto=rec*CBS_CHARGED_2027_2028;
   const totalCredBase=cmp+ener+alug+ocred+dep; // base para créditos
-  const credPIS=totalCredBase*0.0165;
-  const credCOFINS=totalCredBase*0.076;
-  const pisLiq=Math.max(0,pisBruto-credPIS);
-  const cofinsLiq=Math.max(0,cofinsBruto-credCOFINS);
+  const credCBS=totalCredBase*CBS_CHARGED_2027_2028;
+  const cbsLiq=Math.max(0,cbsBruto-credCBS);
 
-  const totalImpostos=irpjTotal+csll+pisLiq+cofinsLiq;
+  const totalImpostos=irpjTotal+csll+cbsLiq;
   const cargaEfet=recLiq>0?((totalImpostos/recLiq)*100).toFixed(2):'0.00';
   const lucroAposIR=Math.max(0,lucroReal-irpjTotal-csll);
   const margemLiq=recLiq>0?((lucroAposIR/recLiq)*100).toFixed(2):'0.00';
@@ -4861,26 +4856,23 @@ function calcLucroReal(){
   rows+=hSec('Apuração CSLL — Lei 7.689/88');
   rows+=hRow('CSLL — 9%',`base ${fmt(lucroReal)}`,fmt(csll),'m');
 
-  rows+=hSec('PIS/COFINS — Regime Não Cumulativo (Leis 10.637/02 e 10.833/03)');
-  rows+=hRow('PIS bruto (1,65% × receita)','',fmt(pisBruto),'m');
-  rows+=hRow('COFINS bruta (7,60% × receita)','',fmt(cofinsBruto),'m');
+  rows+=hSec(`CBS — Não Cumulativa (${pct(CBS_CHARGED_2027_2028)}, LC 214/2025)`);
+  rows+=hRow(`CBS bruta (${pct(CBS_CHARGED_2027_2028)} × receita)`,'substitui PIS/COFINS desde 01/01/2027',fmt(cbsBruto),'m');
   if(totalCredBase>0){
     rows+=hRow('Base de créditos','insumos, energia, aluguéis, dep.',fmt(totalCredBase),'n');
-    rows+=hRow('(-) Crédito PIS (1,65%)','',fmt(credPIS),'p');
-    rows+=hRow('(-) Crédito COFINS (7,60%)','',fmt(credCOFINS),'p');
+    rows+=hRow(`(-) Crédito CBS (${pct(CBS_CHARGED_2027_2028)})`,'',fmt(credCBS),'p');
   }
-  rows+=hRow('PIS líquido','',fmt(pisLiq),'m');
-  rows+=hRow('COFINS líquida','',fmt(cofinsLiq),'m');
+  rows+=hRow('CBS líquida','',fmt(cbsLiq),'m');
 
   rows+=hSec('Resumo');
   rows+=hRow('IRPJ + Adicional','',fmt(irpjTotal),'m');
   rows+=hRow('CSLL','',fmt(csll),'m');
-  rows+=hRow('PIS + COFINS (líquidos)','',fmt(pisLiq+cofinsLiq),'m');
+  rows+=hRow('CBS (líquida)','',fmt(cbsLiq),'m');
   rows+=hRow('Lucro após IRPJ+CSLL','',fmt(lucroAposIR),lucroAposIR>=0?'p':'m');
   rows+=hRow('Margem líquida efetiva','sobre receita líquida',margemLiq+'%','n');
 
   const tots=hTot(`Total impostos (carga efetiva ${cargaEfet}%)`,fmt(totalImpostos),'ded');
-  hole('lr-result',rows,tots,`Lucro Real — ${trimLabel}`,`RIR/2018 · Lei 9.430/96 · Leis 10.637-10.833/03 · ${getComp()}`);
+  hole('lr-result',rows,tots,`Lucro Real — ${trimLabel}`,`RIR/2018 · Lei 9.430/96 · LC 214/2025 · ${getComp()}`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -4920,15 +4912,15 @@ function getPCImpostos(reg,aliqCustom){
   } else if(reg==='simples5'){
     t.das=0.155; t.total=0.155; t.label='Simples Nacional Anexo V — 1ª faixa (até R$ 180k RBT12)';
   } else if(reg==='presumido_com'){
-    // LP comércio: PIS 0,65% + COFINS 3% + IRPJ efetivo ≈ 1,2% (8% × 15%) + CSLL ≈ 1,08% (12%×9%)
-    t.pis=0.0065; t.cofins=0.03; t.irpj=0.012; t.csll=0.0108;
-    t.total=t.pis+t.cofins+t.irpj+t.csll;
-    t.label='Lucro Presumido — Comércio/Indústria (PIS 0,65% + COFINS 3% + IRPJ efet. 1,2% + CSLL 1,08%)';
+    // LP comércio: CBS 10,4% (substitui PIS/COFINS desde 01/01/2027 — LC 214/2025) + IRPJ efetivo ≈ 1,2% (8% × 15%) + CSLL ≈ 1,08% (12%×9%)
+    t.cbs=CBS_CHARGED_2027_2028; t.irpj=0.012; t.csll=0.0108;
+    t.total=t.cbs+t.irpj+t.csll;
+    t.label=`Lucro Presumido — Comércio/Indústria (CBS ${pct(CBS_CHARGED_2027_2028)} + IRPJ efet. 1,2% + CSLL 1,08%)`;
   } else if(reg==='presumido_serv'){
-    // LP serviços: PIS 0,65% + COFINS 3% + IRPJ efetivo ≈ 4,8% (32%×15%) + CSLL ≈ 2,88% (32%×9%)
-    t.pis=0.0065; t.cofins=0.03; t.irpj=0.048; t.csll=0.0288;
-    t.total=t.pis+t.cofins+t.irpj+t.csll;
-    t.label='Lucro Presumido — Serviços (PIS 0,65% + COFINS 3% + IRPJ efet. 4,8% + CSLL 2,88%)';
+    // LP serviços: CBS 10,4% (substitui PIS/COFINS desde 01/01/2027 — LC 214/2025) + IRPJ efetivo ≈ 4,8% (32%×15%) + CSLL ≈ 2,88% (32%×9%)
+    t.cbs=CBS_CHARGED_2027_2028; t.irpj=0.048; t.csll=0.0288;
+    t.total=t.cbs+t.irpj+t.csll;
+    t.label=`Lucro Presumido — Serviços (CBS ${pct(CBS_CHARGED_2027_2028)} + IRPJ efet. 4,8% + CSLL 2,88%)`;
   } else {
     t.total=aliqCustom/100;
     t.label=`Lucro Real — alíquota efetiva informada (${aliqCustom}%)`;
@@ -5027,8 +5019,7 @@ function calcPrecificacao(){
   rows+=hSec('Impostos Embutidos no Preço — Base Legal');
   rows+=hRow('Regime','',impost.label,'n');
   if(impost.das){rows+=hRow('DAS (Simples Nacional)',`LC 123/2006`,fmt(valorImpostos),'m')}
-  if(impost.pis){rows+=hRow('PIS',`Lei 9.718/98 / 10.637/02`,fmt(precoVenda*impost.pis),'m')}
-  if(impost.cofins){rows+=hRow('COFINS',`Lei 9.718/98 / 10.833/03`,fmt(precoVenda*impost.cofins),'m')}
+  if(impost.cbs){rows+=hRow('CBS',`LC 214/2025 — substitui PIS/COFINS`,fmt(precoVenda*impost.cbs),'m')}
   if(impost.irpj){rows+=hRow('IRPJ (efetivo)',`RIR/2018`,fmt(precoVenda*impost.irpj),'m')}
   if(impost.csll){rows+=hRow('CSLL (efetiva)',`Lei 7.689/88`,fmt(precoVenda*impost.csll),'m')}
 
