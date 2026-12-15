@@ -2388,6 +2388,21 @@ select option{background:var(--bg2)}
       </div>
     </div>
     <div class="ibox" style="font-size:.7rem">PIS/COFINS cumulativo do Lucro Presumido: 3,65% (0,65% + 3%) — somado automaticamente à alíquota de ISS/ICMS informada acima para compor a carga "por dentro" de hoje. A redução de CBS do diagnóstico acima (quando elegível) já é aplicada aqui; o IBS segue a alíquota de referência do ano escolhido, ainda sem redução própria definida pelo Comitê Gestor do IBS.</div>
+    <div class="divider"></div>
+    <div class="card-title" style="font-size:.8rem">Pró-Labore e Período de Apuração</div>
+    <div class="g3">
+      <div class="fg"><label>Ver resultado como</label>
+        <select id="pz-periodo">
+          <option value="mensal" selected>Mensal (média)</option>
+          <option value="trimestral">Trimestral (apuração real)</option>
+        </select>
+      </div>
+      <div class="fg"><label>Pró-labore mensal do(s) sócio(s) (R$)</label>
+        <input id="pz-pl" class="money" value="0,00" oninput="mm(this)"></div>
+      <div class="fg"><label>Dependentes do sócio (IRRF)</label>
+        <input id="pz-pldep" type="number" min="0" value="0"></div>
+    </div>
+    <div class="ibox" style="font-size:.7rem">IRPJ e CSLL no Lucro Presumido são apurados por <strong>trimestre</strong>; a opção "Mensal" apenas divide o resultado trimestral por 3 para facilitar o fluxo de caixa — o recolhimento (DARF) continua trimestral. O pró-labore sofre INSS (11%, sócio) e IRRF (sócio) e, por ser empresa do Lucro Presumido, CPP patronal (20% + RAT + Terceiros) <strong>fora do DAS</strong>, somada ao custo da empresa.</div>
     <button class="btn" onclick="gerarSimuladorPresumido()">Gerar Diagnóstico e Repasse de Preço</button>
   </div>
 
@@ -2445,8 +2460,12 @@ select option{background:var(--bg2)}
       </div>
       <div class="fg"><label>Faturamento mensal médio (R$)</label>
         <input id="esp-rec" class="money" placeholder="30.000,00" oninput="mm(this)"></div>
-      <div class="fg"><label>Folha mensal — pró-labore + salários (R$)</label>
-        <input id="esp-fol" class="money" placeholder="8.000,00" oninput="mm(this)"></div>
+      <div class="fg"><label>Pró-labore mensal do(s) sócio(s) (R$)</label>
+        <input id="esp-pl" class="money" placeholder="5.000,00" oninput="mm(this)"></div>
+      <div class="fg"><label>Folha de funcionários CLT, se houver (R$)</label>
+        <input id="esp-folha" class="money" value="0,00" oninput="mm(this)" title="Salários + encargos de funcionários CLT — some tudo aqui"></div>
+      <div class="fg"><label>Dependentes do sócio (IRRF)</label>
+        <input id="esp-pldep" type="number" min="0" value="0"></div>
     </div>
     <div class="g3">
       <div class="fg"><label>Regime tributário atual</label>
@@ -3232,7 +3251,10 @@ function gerarDiagnosticoEspecializacao(){
   const profKey = document.getElementById('esp-prof').value;
   const d = ESP_DATA[profKey];
   const rec = pm(document.getElementById('esp-rec').value);
-  const fol = pm(document.getElementById('esp-fol').value);
+  const pl = pm(document.getElementById('esp-pl').value);
+  const folhaFunc = pm(document.getElementById('esp-folha').value);
+  const plDep = +document.getElementById('esp-pldep').value||0;
+  const fol = pl+folhaFunc;
   const regime = document.getElementById('esp-regime').value;
   const b2b = Math.max(0,Math.min(100,+document.getElementById('esp-b2b').value||0));
   const local = document.getElementById('esp-local').value;
@@ -3292,7 +3314,7 @@ function gerarDiagnosticoEspecializacao(){
   rows += hRow('CNAE sugerido', d.cnae?'confirme no cartão CNPJ':'sem código confiável aqui', d.cnae||'Consulte a Solari para confirmar o CNAE ideal', d.cnae?'n':'p');
   rows += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">O emissor recusa conjunto cTribNac/NBS/cClassTrib/cIndOp fora do Anexo VIII do Portal Nacional da NFS-e (v1.02.00, 26/10/2026). Confirme a combinação exata da sua atividade antes de parametrizar o sistema de emissão.</span></div>`;
 
-  html += `<div id="esp-metrics" class="metrics-row" style="margin:1rem 0"></div><div id="esp-result-codigos"></div><div id="esp-regime-result"></div>`;
+  html += `<div id="esp-metrics" class="metrics-row" style="margin:1rem 0"></div><div id="esp-result-codigos"></div><div id="esp-regime-result"></div><div id="esp-result-resumo"></div>`;
   out.innerHTML = html;
   showMetrics('esp-metrics',[
     ['CBS cheia', pct(aliqCheia), 'var(--muted)'],
@@ -3304,13 +3326,16 @@ function gerarDiagnosticoEspecializacao(){
 
   // ── Regime tributário: Fator R + DAS (Simples) ou link para calculadora dedicada ──
   let regimeHtml = '';
+  let anexoRec=null, dasRec=0, ehSimples=false;
   if(regime==='simples3' || regime==='simples5' || regime==='naosei'){
+    ehSimples = true;
     if(fol>0){
       const fatorR = fol/rec;
-      const anexoRec = fatorR>=0.28 ? 'III' : 'V';
+      anexoRec = fatorR>=0.28 ? 'III' : 'V';
       const rbt12 = rec*12;
       const dasIII = dasAnexo('III',rbt12)*rec;
       const dasV   = dasAnexo('V',rbt12)*rec;
+      dasRec = anexoRec==='III' ? dasIII : dasV;
       regimeHtml += `<div class="card" style="margin-top:1rem">
         <div class="card-title">Simples Nacional — Fator R e Anexo recomendado</div>
         <div class="metrics-row">
@@ -3319,19 +3344,68 @@ function gerarDiagnosticoEspecializacao(){
           <div class="metric"><div class="ml">DAS estimado — Anexo III</div><div class="mv">${fmt(dasIII)}</div></div>
           <div class="metric"><div class="ml">DAS estimado — Anexo V</div><div class="mv">${fmt(dasV)}</div></div>
         </div>
-        <p style="font-size:.7rem;color:var(--muted);margin-top:.5rem">RBT12 estimado como faturamento mensal × 12. Para a evolução mês a mês, use o <a href="#" onclick="go('fatorr',document.querySelector('.nav-btn[onclick*=fatorr]'));return false" style="color:var(--accent)">Módulo Fator R completo</a>.</p>
+        <p style="font-size:.7rem;color:var(--muted);margin-top:.5rem">RBT12 estimado como faturamento mensal × 12. Fator R = (pró-labore + folha de funcionários) ÷ faturamento. Para a evolução mês a mês, use o <a href="#" onclick="go('fatorr',document.querySelector('.nav-btn[onclick*=fatorr]'));return false" style="color:var(--accent)">Módulo Fator R completo</a>.</p>
       </div>`;
     } else {
-      regimeHtml += `<div class="ibox">Informe a folha mensal para calcular o Fator R e o Anexo do Simples recomendado.</div>`;
+      regimeHtml += `<div class="ibox">Informe o pró-labore e/ou a folha de funcionários para calcular o Fator R e o Anexo do Simples recomendado.</div>`;
     }
   } else if(regime==='presumido' || regime==='real'){
     const alvo = regime==='presumido' ? 'presumido' : 'real';
     const nomeAlvo = regime==='presumido' ? 'Lucro Presumido' : 'Lucro Real';
-    regimeHtml += `<div class="ibox">Para a apuração completa de IRPJ/CSLL no ${nomeAlvo} (incluindo equiparação hospitalar, quando aplicável), use a calculadora dedicada com o faturamento de ${fmt(rec)}/mês: <a href="#" onclick="go('${alvo}',document.querySelector('.nav-btn[onclick*=${alvo}]'));return false" style="color:var(--accent)">→ Abrir ${nomeAlvo}</a>.</div>`;
+    regimeHtml += `<div class="ibox">Para a apuração completa de IRPJ/CSLL no ${nomeAlvo} (incluindo equiparação hospitalar, quando aplicável), use a calculadora dedicada com o faturamento de ${fmt(rec)}/mês: <a href="#" onclick="go('${alvo}',document.querySelector('.nav-btn[onclick*=${alvo}]'));return false" style="color:var(--accent)">→ Abrir ${nomeAlvo}</a>. O resumo abaixo já estima o DAS/pró-labore para fins de comparação.</div>`;
   } else if(regime==='pf'){
     regimeHtml += `<div class="wbox">⚠️ Atuando como pessoa física (autônomo/RPA), não há CNPJ para aplicar a redução de CBS/IBS da Reforma — ela é um benefício da pessoa jurídica. Avalie com a Solari se vale a pena abrir CNPJ para capturar a redução de ${reducaoPct}%.</div>`;
   }
   document.getElementById('esp-regime-result').innerHTML = regimeHtml;
+
+  // ── Pró-labore do sócio + resumo final por imposto e custo total mensal ──
+  let plINSSe=0, plIRRFe=0, plLiqE=0, plAlE=0, plCPPe=0, plRATe=0, plTerce=0;
+  const temCPPpatronal = (regime==='presumido' || regime==='real'); // Simples III/V: CPP já embutida no DAS
+  if(pl>0){
+    plINSSe = Math.min(pl,TETO_INSS)*0.11;
+    const rIRe = calcIRRF(pl-plINSSe, plDep);
+    plIRRFe = rIRe.irrf;
+    plAlE = rIRe.al;
+    plLiqE = pl-plINSSe-plIRRFe;
+    if(temCPPpatronal){
+      plCPPe = pl*0.20;
+      plRATe = pl*0.02;
+      plTerce = pl*0.058;
+    }
+  }
+  const encargosPatronaisE = plCPPe+plRATe+plTerce;
+
+  if(regime==='pf'){
+    document.getElementById('esp-result-resumo').innerHTML = ''; // sem CNPJ, resumo de custo PJ não se aplica
+  } else {
+    let rowsResumo = hSec('Resumo por Imposto');
+    if(ehSimples){
+      rowsResumo += hRow(`DAS — Simples Nacional, Anexo ${anexoRec||'(informe a folha)'}`,'inclui CPP patronal',anexoRec?fmt(dasRec):'—',anexoRec?'m':'n');
+    } else {
+      rowsResumo += `<div class="hole-row"><span class="d" style="font-size:.76rem">Impostos PJ (IRPJ/CSLL/PIS/COFINS/ISS)</span><span class="v" style="font-size:.76rem;color:var(--muted)">use a calculadora de ${regime==='presumido'?'Lucro Presumido':'Lucro Real'} acima</span></div>`;
+    }
+    if(pl>0){
+      rowsResumo += hSec(`Pró-Labore do Sócio — ${fmt(pl)}/mês`);
+      rowsResumo += hRow('INSS contribuinte individual (11%)',`teto ${fmt(TETO_INSS)}`,fmt(plINSSe),'m');
+      rowsResumo += hRow(plIRRFe>0?`IRRF (${pct(plAlE)})`:'IRRF',plIRRFe>0?(plDep>0?`${plDep} dependente(s)`:'sem dependentes'):'isento — Lei 15.270/2025',fmt(plIRRFe),plIRRFe>0?'m':'n');
+      rowsResumo += hRow('Líquido ao sócio','',fmt(plLiqE),'p');
+      if(temCPPpatronal){
+        rowsResumo += hSec('Encargos da Empresa sobre o Pró-Labore — fora do DAS');
+        rowsResumo += hRow('CPP Patronal (20%)','',fmt(plCPPe),'m');
+        rowsResumo += hRow('RAT/GILRAT (2% — padrão)','ajuste pelo FAP real da empresa',fmt(plRATe),'m');
+        rowsResumo += hRow('Terceiros (5,8% — padrão)','',fmt(plTerce),'m');
+      }
+    } else {
+      rowsResumo += `<div class="ibox">Informe o pró-labore do sócio acima para incluir INSS/IRRF no custo total.</div>`;
+    }
+    if(folhaFunc>0){
+      rowsResumo += hSec('Folha de Funcionários CLT');
+      rowsResumo += hRow('Folha informada (salários + encargos)','para o detalhamento completo (FGTS, 13º, férias), use o painel Folha CLT',fmt(folhaFunc),'m');
+    }
+    const custoTotalMensalE = (ehSimples?dasRec:0) + pl + folhaFunc + encargosPatronaisE;
+    const totsResumo = hTot('Custo total mensal da empresa (impostos + pró-labore + folha + encargos)',fmt(custoTotalMensalE),'warn');
+    hole('esp-result-resumo', rowsResumo, totsResumo, 'Resumo por Imposto e Custo Total Mensal', d.label);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -3358,6 +3432,9 @@ function gerarSimuladorPresumido(){
   const aliqAtualPct = +document.getElementById('pz-aliq').value || 0;
   const b2b = Math.max(0,Math.min(100,+document.getElementById('pz-b2b').value||0));
   const ano = +document.getElementById('pz-ano').value;
+  const periodo = document.getElementById('pz-periodo').value;
+  const proLabore = pm(document.getElementById('pz-pl').value);
+  const plDep = +document.getElementById('pz-pldep').value||0;
 
   if(!rec && !preco){ alert('Informe o faturamento mensal ou o preço de venda de referência.'); return; }
 
@@ -3412,6 +3489,60 @@ function gerarSimuladorPresumido(){
   rows += hRow('CNAE sugerido', d.cnae?'confirme no cartão CNPJ':'sem código confiável aqui', d.cnae||'Consulte a Solari para confirmar o CNAE ideal', d.cnae?'n':'p');
   rows += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">O emissor recusa conjunto cTribNac/NBS/cClassTrib/cIndOp fora do Anexo VIII do Portal Nacional da NFS-e (v1.02.00, 26/10/2026). Confirme a combinação exata da sua atividade antes de parametrizar o sistema de emissão.</span></div>`;
 
+  // ── Carga tributária completa (hoje) — Lucro Presumido ──
+  const isServPZ = tipo==='servico';
+  const presIRPJpctPZ = isServPZ ? 0.32 : 0.08;
+  const presCSLLpctPZ = isServPZ ? 0.32 : 0.12;
+  const recTriPZ = preco*3; // apuração trimestral real, independente da escolha de exibição
+  const baseIRPJ_tri = recTriPZ*presIRPJpctPZ;
+  const irpj15_tri = baseIRPJ_tri*0.15;
+  const adicIRPJ_tri = Math.max(0,(baseIRPJ_tri-60000)*0.10);
+  const irpjTotal_tri = irpj15_tri+adicIRPJ_tri;
+  const baseCSLL_tri = recTriPZ*presCSLLpctPZ;
+  const csll_tri = baseCSLL_tri*0.09;
+  const pis_tri = recTriPZ*0.0065;
+  const cofins_tri = recTriPZ*0.03;
+  const issIcms_tri = recTriPZ*(aliqAtualPct/100);
+  const totalPJ_tri = irpjTotal_tri+csll_tri+pis_tri+cofins_tri+issIcms_tri;
+  const divPeriodo = periodo==='mensal' ? 3 : 1;
+  const labelPeriodo = periodo==='mensal' ? 'Mensal (média do trimestre)' : 'Trimestral';
+
+  // ── Pró-labore do sócio (empresa no Lucro Presumido → CPP patronal fora do DAS) ──
+  let plINSS=0, plIRRF=0, plLiq=0, plCPP=0, plRAT=0, plTerc=0, plAl=0;
+  if(proLabore>0){
+    plINSS = Math.min(proLabore,TETO_INSS)*0.11;
+    const rIR = calcIRRF(proLabore-plINSS, plDep);
+    plIRRF = rIR.irrf;
+    plAl = rIR.al;
+    plLiq = proLabore-plINSS-plIRRF;
+    plCPP = proLabore*0.20;
+    plRAT = proLabore*0.02; // RAT 2% (padrão) — ajuste conforme FAP da empresa
+    plTerc = proLabore*0.058; // Terceiros 5,8% (padrão)
+  }
+  const encargosEmpresaPL = plCPP+plRAT+plTerc;
+  const custoTotalMensal = (totalPJ_tri/3) + proLabore + encargosEmpresaPL;
+
+  let rowsImpostos = hSec(`Impostos PJ — ${labelPeriodo} (base: ${fmt(preco)}/mês)`);
+  rowsImpostos += hRow(`IRPJ — 15% + adicional (base presumida ${pct(presIRPJpctPZ)})`,'apuração trimestral',fmt(irpjTotal_tri/divPeriodo),'m');
+  rowsImpostos += hRow(`CSLL — 9% (base presumida ${pct(presCSLLpctPZ)})`,'apuração trimestral',fmt(csll_tri/divPeriodo),'m');
+  rowsImpostos += hRow('PIS — 0,65% (cumulativo)','sobre receita bruta',fmt(pis_tri/divPeriodo),'m');
+  rowsImpostos += hRow('COFINS — 3% (cumulativo)','sobre receita bruta',fmt(cofins_tri/divPeriodo),'m');
+  rowsImpostos += hRow(`${tipo==='servico'?'ISS':'ICMS'} — ${aliqAtualPct.toFixed(2)}%`,tipo==='servico'?'alíquota municipal':'alíquota estadual',fmt(issIcms_tri/divPeriodo),'m');
+  if(d.grupo==='saude') rowsImpostos += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">Clínicas e laboratórios organizados como sociedade empresária podem ter direito à equiparação hospitalar (IN RFB 1.700/2017 art.33, §3º), reduzindo a presunção de IRPJ/CSLL de 32% para 8%/12% — consulte a Solari para avaliar o enquadramento.</span></div>`;
+  if(proLabore>0){
+    rowsImpostos += hSec(`Pró-Labore do Sócio — ${fmt(proLabore)}/mês`);
+    rowsImpostos += hRow('INSS contribuinte individual (11%)',`teto ${fmt(TETO_INSS)}`,fmt(plINSS),'m');
+    rowsImpostos += hRow(plIRRF>0?`IRRF (${pct(plAl)})`:'IRRF',plIRRF>0?(plDep>0?`${plDep} dependente(s)`:'sem dependentes'):'isento — Lei 15.270/2025',fmt(plIRRF),plIRRF>0?'m':'n');
+    rowsImpostos += hRow('Líquido ao sócio','',fmt(plLiq),'p');
+    rowsImpostos += hSec('Encargos da Empresa sobre o Pró-Labore — fora do DAS (Lucro Presumido)');
+    rowsImpostos += hRow('CPP Patronal (20%)','',fmt(plCPP),'m');
+    rowsImpostos += hRow('RAT/GILRAT (2% — padrão)','ajuste pelo FAP real da empresa',fmt(plRAT),'m');
+    rowsImpostos += hRow('Terceiros (5,8% — padrão)','',fmt(plTerc),'m');
+  } else {
+    rowsImpostos += `<div class="ibox">Informe o pró-labore mensal do sócio acima para incluir INSS, IRRF e CPP patronal no custo total.</div>`;
+  }
+  const totsImpostos = hTot(`Total impostos PJ — ${labelPeriodo}`,fmt(totalPJ_tri/divPeriodo),'ded')+hTot('Custo total mensal da empresa (impostos + pró-labore + encargos)',fmt(custoTotalMensal),'warn');
+
   // ── Repasse de preço: por dentro (hoje) × por fora (reforma) ──
   const aliqAtualTotal = PIS_COFINS_PRESUMIDO + aliqAtualPct/100;
   const baseB2C = preco*(1-b2b/100);
@@ -3434,15 +3565,16 @@ function gerarSimuladorPresumido(){
   rowsPreco += hRow(`Parcela B2B (${b2b.toFixed(0)}%) — crédito integral`,'cliente recupera 100% do CBS/IBS; tributo cumulativo de hoje some da margem',`+${fmt(ganhoB2B)}/mês`,'p');
   rowsPreco += `<div class="hole-row" style="background:rgba(255,255,255,.03)"><span class="d" style="font-size:.7rem;color:var(--muted)">"Por dentro" = tributo calculado como percentual do próprio preço final (modelo PIS/COFINS/ISS/ICMS de hoje). "Por fora" = tributo somado ao valor líquido, destacado separadamente na nota (modelo CBS/IBS da reforma) — para o comprador PJ, é só um destaque: ele recupera o crédito e seu custo real não muda. Simulação de referência; não substitui o cálculo completo de precificação (use o painel <strong>Precificação</strong> para o preço mínimo por custo e markup).</span></div>`;
 
-  html += `<div id="pz-metrics" class="metrics-row" style="margin:1rem 0"></div><div id="pz-result-codigos"></div><div id="pz-result-preco"></div>`;
+  html += `<div id="pz-metrics" class="metrics-row" style="margin:1rem 0"></div><div id="pz-result-codigos"></div><div id="pz-result-impostos"></div><div id="pz-result-preco"></div>`;
   out.innerHTML = html;
   showMetrics('pz-metrics',[
     ['CBS cheia', pct(aliqCbsCheia), 'var(--muted)'],
     ['CBS efetiva', pct(aliqCbsEfetiva), elegivel?'var(--success)':'var(--danger)'],
-    ['Economia mensal estimada (CBS)', fmt(economiaMensalCBS), 'var(--accent2)'],
-    ['Impacto combinado s/ reajuste', (impactoTotalSemReajuste>=0?'+':'')+fmt(impactoTotalSemReajuste)+'/mês', impactoTotalSemReajuste>=0?'var(--success)':'var(--danger)'],
+    ['Total impostos PJ — '+labelPeriodo, fmt(totalPJ_tri/divPeriodo), 'var(--accent4)'],
+    ['Custo total mensal da empresa', fmt(custoTotalMensal), 'var(--danger)'],
   ]);
   hole('pz-result-codigos', rows, '', 'Enquadramento na NFS-e 2027', d.label);
+  hole('pz-result-impostos', rowsImpostos, totsImpostos, 'Carga Tributária Completa + Pró-Labore', `Lucro Presumido · ${labelPeriodo}`);
   hole('pz-result-preco', rowsPreco, hTot(`Alíquota efetiva da reforma em ${ano}`,pct(aliqReformaEfetiva),'warn'), 'Repasse de Preço — Por Dentro × Por Fora', `Lucro Presumido · ${ano}`);
 }
 
