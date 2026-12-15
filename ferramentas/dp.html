@@ -2399,109 +2399,9 @@ select option{background:var(--bg2)}
      SIMULADOR SIMPLES NACIONAL
 ════════════════════════════════════════════════════════════ -->
 <div id="p-sim-simples" class="panel">
-<div class="panel-title">🟢 Simulador Simples Nacional — Reforma, Fator R e Especialização</div>
+<div class="panel-title">🟢 Simulador Simples — Diagnóstico de Especialização</div>
 <div>
-  <div class="section-head">🧩 Módulo 1 — Regime Único (por dentro) × Regime Híbrido (por fora) do Simples Nacional</div>
-  <div class="ibox">A Reforma Tributária (LC 214/2025 · Resolução CGSN 190/2026 e 194/2026) dá às empresas do Simples Nacional duas opções para IBS/CBS: o <strong>Regime Único</strong> — modelo padrão, automático, sem necessidade de optar, equivalente ao cálculo "por dentro" — em que IBS e CBS continuam embutidos na alíquota do Anexo e recolhidos dentro do DAS; e o <strong>Regime Híbrido</strong> — opcional, formalizado nas janelas de opção do CGSN, equivalente ao cálculo "por fora" — em que IBS e CBS saem do DAS (que é recalculado com dedução da parcela correspondente) e passam a ser apurados separadamente pelas regras do <em>regime regular</em> (sistema não cumulativo, o mesmo usado por Lucro Presumido/Real), com direito a crédito integral das entradas e crédito integral repassado aos clientes PJ. <strong>Nenhuma opção é obrigatória</strong> — quem não optar permanece automaticamente no Regime Único. Informe os dados abaixo para comparar os dois modelos lado a lado.</div>
-  <div id="simh-prazo"></div>
-
-  <div class="card" style="margin-bottom:1.5rem">
-    <div class="card-title">Dados da Empresa</div>
-    <div class="g3">
-      <div class="fg"><label>CNAE / Atividade principal</label>
-        <input id="simh-cnae" placeholder="Ex: 6920-6/01 ou contabilidade" oninput="buscarCNAESimples()">
-        <div id="simh-cnae-info" style="font-size:.68rem;color:var(--muted);margin-top:4px"></div>
-      </div>
-      <div class="fg"><label>Receita mensal média (R$)</label>
-        <input id="simh-rec" class="money" placeholder="50.000,00" oninput="mm(this)"></div>
-      <div class="fg"><label>Anexo do Simples Nacional</label>
-        <select id="simh-anx">
-          <option value="I">Anexo I — Comércio</option>
-          <option value="II">Anexo II — Indústria</option>
-          <option value="III" selected>Anexo III — Serviços</option>
-          <option value="IV">Anexo IV — Serviços (sem CPP no DAS)</option>
-          <option value="V">Anexo V — Serviços (Fator R)</option>
-        </select>
-      </div>
-    </div>
-    <div class="g3">
-      <div class="fg"><label>Ano de referência da simulação</label>
-        <select id="simh-ano">
-          <option value="2027" selected>2027 — início da cobrança plena de CBS</option>
-          <option value="2028">2028</option>
-          <option value="2029">2029 — IBS a 10%</option>
-          <option value="2030">2030 — IBS a 20%</option>
-          <option value="2031">2031 — IBS a 30%</option>
-          <option value="2032">2032 — IBS a 40%</option>
-          <option value="2033">2033 — sistema pleno</option>
-        </select>
-      </div>
-      <div class="fg"><label>% das vendas para empresas (B2B, que aproveitam crédito)</label>
-        <input id="simh-b2b" type="number" min="0" max="100" step="5" value="20"></div>
-      <div class="fg"><label>% das compras/insumos com direito a crédito de CBS/IBS</label>
-        <input id="simh-credito" type="number" min="0" max="100" step="5" value="20"></div>
-    </div>
-    <div class="ibox" style="font-size:.7rem">A Receita Bruta dos últimos 12 meses (RBT12) usada no cálculo do DAS é estimada como <strong>receita mensal informada × 12</strong>. Para uma apuração exata, use a calculadora <strong>Simples Nacional</strong> com o RBT12 real da empresa.</div>
-    <button class="btn" onclick="analisarRegimeHibrido()">Comparar Regime Único × Híbrido</button>
-    <div id="simh-result" style="margin-top:1rem"></div>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="section-head">📊 Módulo 2 — Evolução do Fator R e Enquadramento no Simples — 12 Meses</div>
-  <div class="ibox">Simule mês a mês a evolução do Fator R para prever quando a empresa atinge ou perde o enquadramento no Anexo III. Ideal para planejamento tributário preventivo.</div>
-
-  <div class="card" style="margin-bottom:1.5rem">
-    <div class="card-title">Parâmetros da Simulação</div>
-    <div class="g3">
-      <div class="fg"><label>Receita mensal média (R$)</label>
-        <input id="sim-rec" class="money" placeholder="50.000,00" oninput="mm(this)"></div>
-      <div class="fg"><label>Folha mensal média (R$)</label>
-        <input id="sim-fol" class="money" placeholder="14.000,00" oninput="mm(this)"></div>
-      <div class="fg"><label>Mês de início</label>
-        <select id="sim-mes">
-          <option value="1">Janeiro</option><option value="2">Fevereiro</option>
-          <option value="3">Março</option><option value="4">Abril</option>
-          <option value="5" selected>Maio</option><option value="6">Junho</option>
-          <option value="7">Julho</option><option value="8">Agosto</option>
-          <option value="9">Setembro</option><option value="10">Outubro</option>
-          <option value="11">Novembro</option><option value="12">Dezembro</option>
-        </select>
-      </div>
-    </div>
-    <div class="g2f">
-      <div class="fg"><label>RBT12 inicial (antes do período) (R$)</label>
-        <input id="sim-rbt-ini" class="money" value="0,00" oninput="mm(this)" title="Se a empresa já tem histórico, informe o RBT12 acumulado antes do mês 1"></div>
-      <div class="fg"><label>FS12 inicial (antes do período) (R$)</label>
-        <input id="sim-fs-ini" class="money" value="0,00" oninput="mm(this)"></div>
-    </div>
-    <button class="btn" onclick="simularMensal()">Simular 12 meses</button>
-  </div>
-
-  <div id="sim-result" style="display:none">
-    <div class="metrics-row" id="sim-metrics"></div>
-    <div class="sim-table-wrap">
-      <table class="sim-table">
-        <thead><tr>
-          <th>Mês</th>
-          <th>Receita</th>
-          <th>Folha</th>
-          <th>RBT12 Acum.</th>
-          <th>FS12 Acum.</th>
-          <th>Fator R (trunc.)</th>
-          <th>Enquadramento</th>
-          <th>DAS estimado</th>
-          <th>CBS+IBS estimado<sup>†</sup></th>
-        </tr></thead>
-        <tbody id="sim-tbody"></tbody>
-      </table>
-    </div>
-    <p style="font-size:.68rem;color:var(--muted);margin-top:.5rem">DAS estimado = receita mensal × alíquota efetiva do Anexo III ou V para o RBT12 acumulado · Base: Res. CGSN 140/2018 · Tabelas LC 123/2006<br><sup>†</sup> CBS+IBS estimado = receita mensal × alíquota efetiva do ano/CNAE informados no Módulo 1 (botão "Comparar Regime Único × Híbrido"). No Regime <strong>Híbrido</strong>, esse valor passa a ser apurado separadamente (com direito a crédito) e o DAS é reduzido na parcela correspondente; no Regime <strong>Único</strong> (padrão), ele já está embutido na alíquota do Anexo mostrada na coluna "DAS estimado".</p>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="section-head">🩺 Módulo 3 — Diagnóstico de Especialização: Saúde e Profissões Regulamentadas</div>
+  <div class="section-head">🩺 Diagnóstico de Especialização: Saúde e Profissões Regulamentadas</div>
   <div class="ibox">Ferramenta própria da especialização da Solari: a partir da profissão/área, do faturamento, da folha e da composição societária, mostra a elegibilidade à redução de CBS (LC 214/2025 arts. 127 e 130), os códigos de NFS-e sugeridos (NBS, cClassTrib, cIndOp) e o próximo passo de regime tributário — escolha do regime, Fator R e CNAE incluídos.</div>
 
   <div class="card" style="margin-bottom:1.5rem">
@@ -3287,60 +3187,6 @@ function simularCNAE(idx){
   `;
 }
 // ═══════════════════════════════════════════════════════════════════════════
-// TAB 3 — SIMULADOR MENSAL
-// ═══════════════════════════════════════════════════════════════════════════
-function simularMensal(){
-  const recMes  = pm(document.getElementById('sim-rec').value);
-  const folMes  = pm(document.getElementById('sim-fol').value);
-  const mesIni  = +document.getElementById('sim-mes').value;
-  const rbtIni  = pm(document.getElementById('sim-rbt-ini').value);
-  const fsIni   = pm(document.getElementById('sim-fs-ini').value);
-  if(!recMes||!folMes){alert('Informe receita e folha mensais.');return}
-
-  const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-  let rbt12=rbtIni, fs12=fsIni;
-  let rows='', trocas=0, prevIII=(fs12/rbt12)>=0.28;
-
-  for(let i=0;i<12;i++){
-    rbt12+=recMes; fs12+=folMes;
-    const fr_raw = rbt12>0?fs12/rbt12:0;
-    const fr     = Math.trunc(fr_raw*100)/100;
-    const isIII  = fr>=0.28;
-    const cor    = isIII?'var(--green)':'var(--red)';
-    const mesIdx = (mesIni-1+i)%12;
-    if(i>0&&isIII!==prevIII)trocas++;
-    prevIII=isIII;
-
-    const alAt = dasAnexo(isIII?'III':'V',rbt12);
-    const das  = recMes*alAt;
-    const cbsIbsEst = recMes*SIMH_ALIQ_EF();
-
-    rows+=`<tr>
-      <td style="font-weight:600">${meses[mesIdx]}</td>
-      <td>${fmt(recMes)}</td>
-      <td>${fmt(folMes)}</td>
-      <td>${fmt(rbt12)}</td>
-      <td>${fmt(fs12)}</td>
-      <td style="font-family:'JetBrains Mono',monospace;font-weight:800;color:${cor}">${(fr*100).toFixed(2)}%</td>
-      <td><span style="background:${isIII?'rgba(34,197,94,.15)':'rgba(244,63,94,.15)'};color:${cor};font-size:.65rem;padding:2px 8px;border-radius:99px;font-weight:700">${isIII?'Anexo III':'Anexo V'}</span></td>
-      <td style="font-family:'JetBrains Mono',monospace;color:var(--amber)">${fmt(das)}</td>
-      <td style="font-family:'JetBrains Mono',monospace;color:var(--cyan)">${fmt(cbsIbsEst)}</td>
-    </tr>`;
-  }
-
-  const fr_final = Math.trunc((fs12/rbt12)*100)/100;
-  document.getElementById('sim-metrics').innerHTML=`
-    <div class="metric"><div class="ml">RBT12 final</div><div class="mv" style="color:var(--accent)">${fmt(rbt12)}</div></div>
-    <div class="metric"><div class="ml">FS12 final</div><div class="mv" style="color:var(--accent)">${fmt(fs12)}</div></div>
-    <div class="metric"><div class="ml">Fator R final</div><div class="mv" style="color:${fr_final>=0.28?'var(--green)':'var(--red)'}">${(fr_final*100).toFixed(2)}%</div></div>
-    <div class="metric"><div class="ml">Enquadramento final</div><div class="mv" style="color:${fr_final>=0.28?'var(--green)':'var(--red)'}">${fr_final>=0.28?'Anexo III':'Anexo V'}</div></div>
-    <div class="metric"><div class="ml">Trocas de anexo</div><div class="mv" style="color:${trocas>0?'var(--amber)':'var(--muted)'}">${trocas} troca${trocas!==1?'s':''}</div></div>
-  `;
-  document.getElementById('sim-tbody').innerHTML=rows;
-  document.getElementById('sim-result').style.display='block';
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
 // MÓDULO 3 — DIAGNÓSTICO DE ESPECIALIZAÇÃO: SAÚDE E PROFISSÕES REGULAMENTADAS
 // Fonte dos códigos: Anexo VIII do Portal Nacional da NFS-e (correlação item
 // LC 116 × NBS × cIndOp × cClassTrib) v1.02.00 de 26/10/2026; Anexo VII
@@ -3473,7 +3319,7 @@ function gerarDiagnosticoEspecializacao(){
           <div class="metric"><div class="ml">DAS estimado — Anexo III</div><div class="mv">${fmt(dasIII)}</div></div>
           <div class="metric"><div class="ml">DAS estimado — Anexo V</div><div class="mv">${fmt(dasV)}</div></div>
         </div>
-        <p style="font-size:.7rem;color:var(--muted);margin-top:.5rem">RBT12 estimado como faturamento mensal × 12. Para a evolução mês a mês, use o <a href="#" onclick="go('fatorr',document.querySelector('.nav-btn[onclick*=fatorr]'));return false" style="color:var(--accent)">Módulo Fator R completo</a> ou o <strong>Módulo 2</strong> deste painel.</p>
+        <p style="font-size:.7rem;color:var(--muted);margin-top:.5rem">RBT12 estimado como faturamento mensal × 12. Para a evolução mês a mês, use o <a href="#" onclick="go('fatorr',document.querySelector('.nav-btn[onclick*=fatorr]'));return false" style="color:var(--accent)">Módulo Fator R completo</a>.</p>
       </div>`;
     } else {
       regimeHtml += `<div class="ibox">Informe a folha mensal para calcular o Fator R e o Anexo do Simples recomendado.</div>`;
@@ -7003,51 +6849,6 @@ function simularReformaPrecificacao(){
   hole('pcr-result',rows,tots,'Reforma Tributária','Simulação 2026–2033');
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// SIMULADOR MENSAL — Módulo 1: Regime Híbrido do Simples Nacional (IBS/CBS)
-// ═══════════════════════════════════════════════════════════════════════════
-let SIMH_CNAE_SEL=null;
-let SIMH_ULTIMO={ano:2027,fator:1}; // usado pela coluna "CBS+IBS estimado" do Módulo 2
-
-function SIMH_ALIQ_EF(){
-  const f=getFaseReforma(SIMH_ULTIMO.ano);
-  return (f.cbs+f.ibs)*SIMH_ULTIMO.fator;
-}
-
-function buscarCNAESimples(){
-  const q=document.getElementById('simh-cnae').value;
-  const info=document.getElementById('simh-cnae-info');
-  SIMH_CNAE_SEL=acharCNAE(q);
-  if(!q){ info.textContent=''; return; }
-  if(SIMH_CNAE_SEL){
-    const [cod,nome,grupo,tipo,fator]=SIMH_CNAE_SEL;
-    info.innerHTML=`✅ <strong>${cod}</strong> — ${nome} · ${grupo} · <span style="color:var(--gold)">${TIPO_LABEL[tipo]}</span> (${(fator*100).toFixed(0)}% da alíquota cheia)`;
-  } else {
-    info.innerHTML=`<span style="color:var(--muted)">Atividade não encontrada na base de reduções setoriais — será usada a alíquota cheia (regra geral).</span>`;
-  }
-}
-
-// Aviso dinâmico sobre o prazo de opção pelo regime regular/híbrido do IBS/CBS.
-// Prazo original: Res. CGSN 190/2026 (1º a 30/set/2026). ATUALIZADO pela
-// Res. CGSN 194/2026 (DOU 28/09/2026): opção estendida até 30/10/2026;
-// cancelamento irretratável passou para 03/11 a 20/12/2026.
-(function(){
-  const el=document.getElementById('simh-prazo');
-  if(!el) return;
-  const hoje=new Date();
-  const fimOpcao=new Date(2026,9,30,23,59,59); // 30/out/2026 (prorrogado pela Res. CGSN 194/2026)
-  const fimCancelamento=new Date(2026,11,20,23,59,59); // 20/dez/2026 — fim do cancelamento irretratável
-  if(hoje<=fimOpcao){
-    const dias=Math.ceil((fimOpcao-hoje)/86400000);
-    el.innerHTML=`<div class="wbox">⏰ <strong>Prazo em curso (prorrogado):</strong> a opção pelo regime regular/híbrido de apuração do IBS/CBS, para vigência de janeiro a junho de 2027, pode ser feita até <strong>30/10/2026</strong> — faltam <strong>${dias} dia${dias!==1?'s':''}</strong>. Cancelamento irretratável possível de 03/11 a 20/12/2026. Base: Resolução CGSN nº 194/2026 (DOU 28/09/2026), que prorrogou o prazo original da Resolução CGSN nº 190/2026 (que terminava em 30/09/2026).</div>`;
-  } else if(hoje<=fimCancelamento){
-    const dias=Math.ceil((fimCancelamento-hoje)/86400000);
-    el.innerHTML=`<div class="wbox">⏰ <strong>Janela de cancelamento irretratável em curso:</strong> a opção pelo regime regular/híbrido do IBS/CBS (vigência jan-jun/2027) encerrou em 30/10/2026, mas quem optou ainda pode cancelar de forma irretratável até <strong>20/12/2026</strong> — faltam <strong>${dias} dia${dias!==1?'s':''}</strong>. Base: Resolução CGSN nº 194/2026 (DOU 28/09/2026).</div>`;
-  } else {
-    el.innerHTML=`<div class="ibox">ℹ️ A janela de opção pelo regime regular/híbrido do IBS/CBS para o 1º semestre de 2027 (até 30/10/2026, conforme Resolução CGSN nº 194/2026) e o prazo de cancelamento irretratável (até 20/12/2026) já se encerraram. Consulte a Receita Federal / CGSN sobre novos prazos para períodos seguintes.</div>`;
-  }
-})();
-
 // Aviso dinâmico — card "Prazos em curso — Opção para 2027" (painel Reforma Tributária)
 (function(){
   const el=document.getElementById('prazos-cgsn-194');
@@ -7083,97 +6884,6 @@ function buscarCNAESimples(){
   const cls=urgente?'ebox':'wbox';
   el.innerHTML = `<div class="${cls}">⏰ ${partes.join(' ')}</div>`;
 })();
-
-function analisarRegimeHibrido(){
-  const rec=pm(document.getElementById('simh-rec').value);
-  const ano=+document.getElementById('simh-ano').value;
-  const anx=document.getElementById('simh-anx').value;
-  const b2bPct=+document.getElementById('simh-b2b').value||0;
-  const credPct=+document.getElementById('simh-credito').value||0;
-  if(!rec){ alert('Informe a receita mensal média.'); return; }
-  if(rec*12>4800000){document.getElementById('simh-result').innerHTML=`<div class="wbox">⚠️ RBT12 estimado (receita × 12 = ${fmt(rec*12)}) acima do limite do Simples Nacional (R$ 4.800.000). Para esse porte de receita a comparação Único × Híbrido deixa de fazer sentido — avalie Lucro Presumido/Real nas calculadoras correspondentes.</div>`;return}
-
-  const fator = SIMH_CNAE_SEL ? SIMH_CNAE_SEL[4] : 1;
-  const grupo = SIMH_CNAE_SEL ? SIMH_CNAE_SEL[2] : null;
-  const nomeCnae = SIMH_CNAE_SEL ? `${SIMH_CNAE_SEL[0]} — ${SIMH_CNAE_SEL[1]}` : 'Atividade geral (não informada)';
-
-  // Guarda para a coluna "CBS+IBS estimado" do Módulo 2
-  SIMH_ULTIMO={ano,fator};
-
-  const fase=getFaseReforma(ano);
-  const aliqEf=(fase.cbs+fase.ibs)*fator;
-  const cbsIbsMes=rec*aliqEf;
-
-  // ── DAS no Regime Único (padrão — IBS/CBS embutidos no Anexo, dentro do DAS) ──
-  // RBT12 estimado a partir da receita mensal informada (ver aviso na tela).
-  const rbt12Est=rec*12;
-  const tabela=SN[anx];
-  let al_nom=0,ded_sn=0;
-  for(const f of tabela.faixas){ if(rbt12Est<=f.ate){ al_nom=f.al; ded_sn=f.ded; break; } }
-  const al_ef_unico = rbt12Est>0 ? Math.max(0,(rbt12Est*al_nom-ded_sn)/rbt12Est) : 0;
-  const dasUnico = rec*al_ef_unico;
-
-  // ── Regime Híbrido ── DAS recalculado (deduzida a parcela de IBS/CBS) +
-  // IBS/CBS apurado separadamente (não cumulativo), com crédito das entradas informadas.
-  const dasHibridoBruto=Math.max(0,dasUnico-cbsIbsMes);
-  const creditoEntradas=cbsIbsMes*(credPct/100);
-  const cbsIbsLiquido=Math.max(0,cbsIbsMes-creditoEntradas);
-  const custoTotalHibrido=dasHibridoBruto+cbsIbsLiquido;
-  const custoTotalUnico=dasUnico; // no Único, IBS/CBS já está embutido — não há parcela separada a somar
-  const economiaMes=custoTotalUnico-custoTotalHibrido;
-  const alertaEstim = cbsIbsMes>dasUnico;
-
-  // Heurística de recomendação — considera a economia direta de custo apurada acima
-  // e o perfil de vendas B2B (crédito repassado ao cliente é uma vantagem competitiva
-  // que não aparece no custo direto da própria empresa).
-  let score=0;
-  if(economiaMes>0) score+= economiaMes> dasUnico*0.02 ? 2 : 1;
-  if(b2bPct>=50) score+=2; else if(b2bPct>=20) score+=1;
-  const gruposB2B=['Indústria alimentos','Indústria farmacêutica','Agronegócio','Profissões Regulamentadas'];
-  const gruposB2C=['Saúde','Educação','Alimentação','Arte e Cultura'];
-  if(grupo && gruposB2B.includes(grupo)) score+=1;
-  if(grupo && gruposB2C.includes(grupo)) score-=1;
-
-  let veredito,corV,explic;
-  if(score>=3){
-    veredito='Regime HÍBRIDO provavelmente vantajoso'; corV='var(--green)';
-    explic='A economia direta de custo apurada acima, somada a um perfil com forte proporção de vendas B2B, favorece o híbrido: o crédito é repassado integralmente aos clientes PJ (mais competitivo nessas vendas) e a empresa recupera o crédito de suas próprias compras — o que compensa a maior complexidade de apurar IBS/CBS separadamente.';
-  } else if(score<=0){
-    veredito='Regime ÚNICO (padrão) provavelmente melhor'; corV='var(--amber)';
-    explic='Perfil predominantemente B2C e/ou com poucas entradas creditáveis — a economia de custo do híbrido é pequena ou nula e não compensa a complexidade adicional de apurar IBS/CBS fora do DAS. Permanecer no Regime Único (não é preciso fazer nada) tende a ser mais simples e igualmente vantajoso.';
-  } else {
-    veredito='Indiferente — avaliar caso a caso'; corV='var(--muted)';
-    explic='O perfil informado não indica claramente qual regime é mais vantajoso. Recomenda-se simular os dois cenários com os números reais da empresa antes de decidir (ou aguardar mais um período de apuração para reavaliar).';
-  }
-
-  let rows=hSec(`Atividade — ${nomeCnae}`);
-  rows+=hRow('Ano de referência','Cronograma de transição LC 214/2025',String(ano),'n');
-  rows+=hRow('Anexo do Simples Nacional','',`Anexo ${anx}`,'n');
-  rows+=hRow('RBT12 estimado',`${fmt(rec)} × 12`,fmt(rbt12Est),'n');
-  rows+=hRow('Alíquota efetiva CBS+IBS','após redução setorial',fmtPct(aliqEf),'n');
-  rows+=hSec('① Regime Único — padrão, tudo no DAS');
-  rows+=hRow('Alíquota efetiva do Anexo',`Anexo ${anx}`,fmtPct(al_ef_unico),'n');
-  rows+=hRow('DAS único (inclui IBS/CBS embutido)','',fmt(dasUnico),'m');
-  rows+=hSec('② Regime Híbrido — IBS/CBS apurado por fora');
-  rows+=hRow('DAS híbrido (reduzido)',`${fmt(dasUnico)} − ${fmt(cbsIbsMes)}`,fmt(dasHibridoBruto),'n');
-  rows+=hRow('(−) Crédito sobre entradas',`${fmt(cbsIbsMes)} × ${credPct.toFixed(0)}%`,fmt(creditoEntradas),'p');
-  rows+=hRow('CBS/IBS líquido a recolher por fora','',fmt(cbsIbsLiquido),'m');
-  rows+=hRow('Custo total no híbrido','DAS híbrido + CBS/IBS líquido',fmt(custoTotalHibrido),'m');
-  rows+=hSec('Comparativo — custo direto para a empresa');
-  rows+=hRow('Custo total — Regime Único','',fmt(custoTotalUnico),'n');
-  rows+=hRow('Custo total — Regime Híbrido','',fmt(custoTotalHibrido),'n');
-  rows+=hRow(economiaMes>=0?'Economia mensal no híbrido':'Custo extra mensal no híbrido','',fmt(Math.abs(economiaMes)),economiaMes>=0?'p':'m');
-  if(alertaEstim)rows+=`<div class="hole-row"><span class="d" style="color:var(--warning)">⚠️ O CBS/IBS estimado superou o DAS único calculado — revise os dados informados (RBT12 estimado por receita×12 pode não refletir a realidade da empresa).</span></div>`;
-  rows+=hSec('Perfil informado');
-  rows+=hRow('Vendas para empresas (B2B)','aproveitam crédito integral repassado pelo híbrido',`${b2bPct.toFixed(0)}%`,'n');
-  rows+=hRow('Compras/insumos com crédito','usado no cálculo do crédito sobre entradas acima',`${credPct.toFixed(0)}%`,'n');
-  rows+=`<div class="hole-row"><span class="d" style="grid-column:1/-1;font-size:.72rem;color:var(--muted);line-height:1.6">⚠️ Estimativa para apoiar a decisão — não reproduz as tabelas oficiais de composição de IBS/CBS por Anexo (LC 214/2025, Anexos XVIII a XXII), que a Receita Federal/CGSN ainda deve detalhar. Confirme os valores finais com a apuração oficial antes de orientar o cliente.</span></div>`;
-
-  const tots=hTot(veredito,fmt(custoTotalHibrido),'liq');
-  hole('simh-result',rows,tots,'Regime Único × Híbrido — Simples Nacional',`${ano} · Anexo ${anx}`);
-  const resEl=document.getElementById('simh-result');
-  if(resEl) resEl.insertAdjacentHTML('afterbegin',`<div class="sbox" style="border-color:${corV};color:${corV};margin-bottom:.75rem"><strong>${veredito}</strong><br><span style="font-size:.75rem">${explic}</span></div>`);
-}
 
 // Alíquotas reduzidas por setor (LC 214/2025 arts.107-111 CBS / 183-188 IBS)
 const REDUCOES_CBS = {
