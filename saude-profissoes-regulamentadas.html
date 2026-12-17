@@ -1993,7 +1993,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Solari Contabilidade. Todos os direitos reservados.</span>
+                <span>© <span id="footerYear">2026</span> Solari Contabilidade. Todos os direitos reservados.</span>
                 <span>CNPJ: 63.085.577/0001-63 · CRC-TO 001085/O-1</span>
             </div>
         </div>
@@ -2091,6 +2091,8 @@
       })();
     </script>
     <!-- NATAL 2026 — FIM DA NEVE -->
+
+    <script>(function(){var y=document.getElementById('footerYear');if(y)y.textContent=new Date().getFullYear();})();</script>
 
 </body>
 </html>

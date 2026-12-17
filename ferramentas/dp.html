@@ -747,8 +747,9 @@ select option{background:var(--bg2)}
   <div style="display:flex;align-items:center;gap:12px">
     <div class="comp-wrap">
       <label for="comp">COMPETÊNCIA</label>
-      <input type="month" id="comp" value="2026-05" onchange="updateComp()">
+      <input type="month" id="comp" onchange="updateComp()">
     </div>
+    <script>(function(){var d=new Date();document.getElementById('comp').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');})();</script>
     <button class="pdf-btn" onclick="exportPDF()" title="Exportar painel atual como PDF">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       Exportar PDF
@@ -1627,7 +1628,7 @@ select option{background:var(--bg2)}
 ════════════════════════════════════════════════════════════ -->
 <div id="p-tabelas27" class="panel">
 <div class="panel-title">📘 Tabelas Vigentes 2027</div>
-<div class="wbox" style="margin-bottom:1rem">⚠️ <strong>Atenção — valores ainda não decretados:</strong> salário mínimo, teto do INSS, faixas do INSS e seguro-desemprego de 2027 dependem de decreto/portaria que normalmente só sai no fim de dezembro de 2026. Os valores abaixo marcados com <span class="tag a">projeção</span> são estimativas com base no INPC acumulado até novembro/2026 (~4,9%) e no ganho real de 2,5% (PIB 2025 revisado pelo IBGE) previstos na PLOA 2027 — confirme no Diário Oficial da União antes de usar em folha de pagamento. A CBS/IBS e a jornada de trabalho (EC 141/2026) já têm base legal definitiva para 2027.</div>
+<div class="wbox" style="margin-bottom:1rem">⚠️ <strong>Atenção — valores ainda não decretados (checado em 17/12/2026):</strong> o Ministério do Planejamento e Orçamento sinalizou previsão de publicação do decreto do salário mínimo em <strong>23/12/2026</strong> (sem data fixada em lei); a portaria com teto, faixas do INSS e seguro-desemprego de 2027 costuma sair somente nas primeiras semanas de <strong>janeiro/2027</strong>, após o decreto do salário mínimo. Os valores abaixo marcados com <span class="tag a">projeção</span> são estimativas com base no INPC acumulado até novembro/2026 (~4,9%) e no ganho real de 2,5% (PIB 2025 revisado pelo IBGE) previstos na PLOA 2027 — confirme no Diário Oficial da União antes de usar em folha de pagamento. A CBS/IBS e a jornada de trabalho (EC 141/2026) já têm base legal definitiva para 2027.</div>
 <div class="g2">
 <div>
   <p class="card-title" style="margin-bottom:.5rem">CBS / IBS — 2027 <span class="tag g">Base legal definitiva</span></p>
@@ -3731,7 +3732,7 @@ const SN={
 
 function pct(n){if(!isFinite(n)||isNaN(n))return'';return(n*100).toFixed(2)+'%'}
 function limpar(...ids){ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;if(el.type==='number')el.value='0';else if(el.classList.contains('money'))el.value='0,00';else el.value=''})}
-function getComp(){const v=document.getElementById('comp').value||'2026-05';const[a,m]=v.split('-');return m+'/'+a}
+function getComp(){const d=new Date();const fb=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const v=document.getElementById('comp').value||fb;const[a,m]=v.split('-');return m+'/'+a}
 function updateComp(){}
 
 function calcINSS(sal){
